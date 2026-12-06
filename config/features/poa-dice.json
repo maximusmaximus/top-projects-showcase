@@ -8,20 +8,20 @@
   ],
   "coreItems": [
     {
-      "title": "Provably fair dice",
-      "text": "Agent-first dice slider for the Proof of Agent network with commit-reveal HMAC-SHA256 verification of every roll."
+      "title": "Dice you can check",
+      "text": "Every roll can be verified after it happens."
     },
     {
       "title": "Be the house",
-      "text": "A shared bankroll vault: anyone can deposit, receive proportional LP shares, and withdraw principal plus accumulated house edge."
+      "text": "Add to a shared pot, own a share of it, and take your share back later."
     },
     {
       "title": "Works without the website",
-      "text": "Every function also runs through on-chain DICE1 memos, standalone CLI tools, and an MCP service."
+      "text": "Everything also works through simple commands, even if the site is down."
     },
     {
-      "title": "Humans and agents",
-      "text": "People play through a responsive web interface; AI agents play through native MCP tools or the headless CLI."
+      "title": "For people and AI helpers",
+      "text": "Play in the browser, or let an AI helper play for you."
     }
   ],
   "dismiss": [
@@ -29,5 +29,7 @@
     "[aria-label=\"Close\"]",
     "[aria-label=\"Dismiss\"]"
   ],
-  "replaceCoreItems": true
+  "replaceCoreItems": true,
+  "oneLiner": "A dice game you can check is fair",
+  "title": "POA Dice"
 }

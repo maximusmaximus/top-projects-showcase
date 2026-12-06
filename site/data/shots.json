@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T22:00:44.972Z",
+  "generatedAt": "2026-12-06T22:44:59.406Z",
   "projects": {
     "graffiland": {
       "source": "live",
@@ -216,19 +216,65 @@
       }
     },
     "Mcmusic": {
-      "source": "github",
-      "sourceUrl": "https://github.com/maximusmaximus/Mcmusic",
-      "capturedAt": "2026-12-06T21:52:50.473Z",
+      "source": "live",
+      "sourceUrl": "https://soundcloud.com/ridethevoid",
+      "capturedAt": "2026-12-06T22:45:40.104Z",
       "views": [
         {
-          "title": "Repository",
-          "url": "https://github.com/maximusmaximus/Mcmusic",
-          "image": "shots/Mcmusic/github-desktop.webp",
+          "title": "VOIDRIDE on SoundCloud",
+          "url": "https://soundcloud.com/ridethevoid",
+          "image": "shots/Mcmusic/voidride-on-soundcloud-desktop.webp",
           "device": "desktop",
-          "blurred": true
+          "blurred": false
+        },
+        {
+          "title": "Popular tracks",
+          "url": "https://soundcloud.com/ridethevoid/popular-tracks",
+          "image": "shots/Mcmusic/popular-tracks-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "All tracks",
+          "url": "https://soundcloud.com/ridethevoid/tracks",
+          "image": "shots/Mcmusic/all-tracks-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "VOIDRIDE on SoundCloud (mobile)",
+          "url": "https://soundcloud.com/ridethevoid",
+          "image": "shots/Mcmusic/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
         }
       ],
-      "siteInfo": null
+      "siteInfo": {
+        "title": "Stream VOIDRIDE music | Listen to songs, albums, playlists for free on SoundCloud",
+        "description": "Play VOIDRIDE and discover followers on SoundCloud | Stream tracks, albums, playlists on desktop and mobile.",
+        "sections": [
+          {
+            "heading": "VOIDRIDE",
+            "text": "VOID RIDE Chico, United States ARTIST PRO"
+          },
+          {
+            "heading": "VOID RIDE",
+            "text": "VOIDRIDE Chico, United States ARTIST PRO"
+          },
+          {
+            "heading": "ARTIST PRO",
+            "text": "VOIDRIDE VOID RIDE Chico, United States"
+          },
+          {
+            "heading": "Spotlight",
+            "text": "▁▂▃▄▅▆▇█VOIDRIDE█▇▆▅▄▃▂▁ BASS MORTIS Posted 4 months ago 4 months ago Electronic 4 219 plays 219"
+          },
+          {
+            "heading": "Recent",
+            "text": "VOIDRIDE GRAPHITE SPINE Posted 50 minutes ago 50 minutes ago 1 · CARBON LATTICE 2 · MOLECULAR CHAIN 3 · STATIC BOND 4 · ALLOY CORE 5 · CRYSTAL FRACTURE Add to Next up VOIDRIDE CRYSTAL FRACTURE Posted 51 minutes ago 51 mi"
+          }
+        ]
+      }
     },
     "conjure": {
       "source": "live",
@@ -498,6 +544,32 @@
             "text": "BAGHOLDER 🌙🚀 🫢 🍕🚀 🫥 PAPERHANDS 😶‍🌫️ NOCOINER 🔥🚀 VAPORWARE 🌊🚀 😮‍💨 🐙🚀 🫨 UNBANKED 🙂‍↔️ JELLY 🦊🚀 LIQUIDATED 🍀🚀 🙂‍↕️ 💎🚀 🫩 KITE 😵‍💫 FLIPPENING ⚡🚀 DIAMONDHANDS 🎈🚀 🫤 🌵🚀 💝 PLEB 💗 PAMP 🍩🚀"
           }
         ]
+      }
+    },
+    "AVCLUB": {
+      "source": "live",
+      "sourceUrl": "https://avclub.grok.me/",
+      "capturedAt": "2026-12-06T22:42:07.158Z",
+      "views": [
+        {
+          "title": "Home",
+          "url": "https://avclub.grok.me/",
+          "image": "shots/AVCLUB/home-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Home (mobile)",
+          "url": "https://avclub.grok.me/",
+          "image": "shots/AVCLUB/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "AVCLUB",
+        "description": "Share Ideas and Build.",
+        "sections": []
       }
     }
   }

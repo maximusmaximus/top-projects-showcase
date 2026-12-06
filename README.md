@@ -1,6 +1,6 @@
 # Top Projects Showcase
 
-An interactive, click-through slideshow of a GitHub user's **pinned** and **most active** public repositories. Each project gets one slide with real screenshots, key features, estimated build hours, repo stats, and a link **plus QR code on every slide**.
+An interactive, click-through slideshow of a GitHub user's **pinned** and **most active** public repositories. Each project gets one slide with real screenshots, a few plain-language highlights, hours spent building, and a link **plus QR code to the actual product** (not the repo). Copy is kept short and non-technical.
 
 **Live demo:** https://maximusmaximus.github.io/top-projects-showcase/
 
@@ -32,13 +32,22 @@ The workflow `.github/workflows/pages.yml` runs on every push to `main`, daily a
 5. **`scripts/privacy-check.mjs`** fails the build on emails, tokens, keys, wallet addresses, IPs, API credential parameters, unexpected URLs, or screenshot paths outside `shots/`.
 6. `site/` is a static app (`index.html`, `style.css`, `app.js`), deployed to GitHub Pages.
 
+
+## Look and copy (round 3)
+
+- **Fonts:** headers use Max's own Xerographer fonts, self-hosted and subset in `site/fonts/` (**Train Station** for big headings and numbers, **Modernism Bold** for small labels; see `site/fonts/README.md`). Body text stays a clean system font.
+- **Xero Emoji:** `config/emoji.json` maps each project (by name or theme) to a palette of emoji. They are used as per-project mascots, bullet markers, floating background decoration and a confetti burst between slides. Images are WebP from the `xeroemoji` repo (CC BY 4.0), downloaded by `scripts/emoji-assets.mjs` into `site/emoji/`.
+- **Plain labels:** stat tiles use everyday names ("Hours spent building", "Updates made"). Any tile, button or step whose value is 0 or empty is hidden for that slide.
+- **Links:** only the live product gets a link and QR. No product site? The best public product page (Mcmusic -> VOIDRIDE on SoundCloud), and the repo only if nothing else exists. Every external link opens in a new tab.
+- **One-liner + theme:** `scripts/summarize.mjs` writes `site/data/summaries.json` at build time. Each project gets a short plain line (about 8 words, based only on README, description and live-site meta), and the deck gets a theme made from those lines. Results are cached by a content hash, so a line only changes when the project does. Provider order: optional OpenAI-compatible endpoint (`SUMMARY_API_URL`, `SUMMARY_API_KEY`, `SUMMARY_MODEL`) -> GitHub Models with the Actions `GITHUB_TOKEN` (`models: read`) -> built-in heuristic. Overrides in `config/features/<repo>.json` (`oneLiner`) always win. Every line is checked (word count, buzzwords, jargon, invented numbers) and goes through the privacy check. **Note:** GitHub retired GitHub Models on 2026-07-30; the endpoint now returns a stub, which the script detects and skips, so the heuristic or an override is used instead.
+
 ## Controls
 
 Every project slide has three steps, shown by the 1 / 2 / 3 dots under the title:
 
 | Input | Action |
 | --- | --- |
-| click a slide, `Space`, `Enter` | 1st: core items · 2nd: screenshot gallery · 3rd: next slide |
+| click a slide, `Space`, `Enter` | 1st: highlights · 2nd: screenshots · 3rd: next slide (steps with nothing to show are skipped) |
 | `↓` / `↑`, click a step dot | next / previous step, or jump to that step |
 | `Esc` | back to step 1 |
 | `←` / `→`, swipe, side buttons | previous / next slide |

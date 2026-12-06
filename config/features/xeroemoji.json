@@ -19,26 +19,33 @@
   ],
   "coreItems": [
     {
-      "title": "3,963 emoji, Unicode 18.0",
-      "text": "Every fully-qualified emoji in the Xerographer style, drawn as SVG and rendered as 512x512 PNG, including skin tones, ZWJ sequences, flags and keycaps."
+      "title": "3,963 emoji",
+      "text": "A complete set, including every skin tone, flag and keycap."
     },
     {
-      "title": "Try it in the browser",
-      "text": "Search the whole set, try skin tones, and copy any emoji from the live gallery; nothing to install."
+      "title": "Try it in your browser",
+      "text": "Search the whole set, try skin tones, and copy any emoji from the gallery."
     },
     {
-      "title": "npm and PyPI packages",
-      "text": "The xeroemoji packages look up any emoji, search by name, and turn text into HTML with Xero Emoji images."
+      "title": "Free to use",
+      "text": "The artwork is free to use, even in products, as long as you give credit."
+    },
+    {
+      "title": "Packages for coders",
+      "text": "Install it for JavaScript or Python to look up any emoji."
     },
     {
       "title": "Started in 2016",
-      "text": "First shown in public as Xeromoji on World Emoji Day 2017, presented as a full Unicode emoji font from Xerographer Fonts."
+      "text": "First shown in 2017 as Xeromoji on World Emoji Day."
     }
   ],
-  "drop": [
-    "^iOS$",
-    "^Android$",
-    "^App size$"
+  "oneLiner": "A full emoji set in Max's drawing style",
+  "replaceCoreItems": true,
+  "emoji": [
+    "grin",
+    "party-face",
+    "cool",
+    "star-eyes"
   ],
-  "summary": "A complete emoji set in the Xerographer style: all 3,963 fully-qualified emoji of Unicode Emoji 18.0, each drawn as an SVG and rendered as a 512×512 PNG, with every skin tone, ZWJ sequence, flag and keycap."
+  "title": "Xero Emoji"
 }

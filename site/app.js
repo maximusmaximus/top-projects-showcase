@@ -7,8 +7,21 @@ function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charC
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const hueOf = (name) => hash(name) % 360;
 const fmt = (n) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n));
-const ago = (iso) => { const d = (Date.now() - new Date(iso)) / 864e5; return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 60 ? `${Math.floor(d)}d ago` : `${Math.floor(d / 30)}mo ago`; };
+const ago = (iso) => { const d = (Date.now() - new Date(iso)) / 864e5; return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 60 ? `${Math.floor(d)} days ago` : `${Math.floor(d / 30)} months ago`; };
 const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const nz = (n) => Number.isFinite(+n) && +n > 0;
+const ext = (url) => `href="${esc(url)}" target="_blank" rel="noopener noreferrer"`;
+const emo = (e, cls = '', size = 28) => (e ? `<img class="emo ${cls}" src="emoji/${esc(e.code)}.webp" alt="" aria-hidden="true" width="${size}" height="${size}" decoding="async">` : '');
+const pal = (p) => (p && p.emoji && p.emoji.length ? p.emoji : (data.deck?.emoji || []).slice(0, 4));
+const mascot = (p) => pal(p)[0];
+const SMALL = { poa: 'POA', ntcdg: 'NTCDG', avclub: 'AVCLUB' };
+function titleOf(p) {
+  if (p.title) return p.title;
+  const w = p.name.replace(/[-_]+/g, ' ');
+  if (/[A-Z]/.test(w)) return w;
+  return w.split(' ').map((x) => SMALL[x] || x.charAt(0).toUpperCase() + x.slice(1)).join(' ');
+}
+const productLabel = (p) => p.product?.label || (p.product?.kind === 'repo' ? 'See it on GitHub' : p.product?.kind === 'music' ? 'Listen now' : 'Visit the site');
 
 /* ---------- generative emblem (SVG) – unique per repo name ---------- */
 function emblem(name, w = 600, h = 300, detail = 1) {
@@ -87,10 +100,10 @@ const dayLabel = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { mon
 function featuredStatsLine(f) {
   const st = f?.stats || {};
   const bits = [];
-  if (st.plays != null) bits.push(`${st.plays.toLocaleString('en-US')} total plays`);
-  if (st.tracks != null) bits.push(`${st.tracks} tracks`);
-  if (st.playlists != null) bits.push(`${st.playlists} albums/playlists`);
-  if (st.followers != null) bits.push(`${st.followers} followers`);
+  if (nz(st.plays)) bits.push(`${st.plays.toLocaleString('en-US')} plays`);
+  if (nz(st.tracks)) bits.push(`${st.tracks} tracks`);
+  if (nz(st.playlists)) bits.push(`${st.playlists} albums`);
+  if (nz(st.followers)) bits.push(`${st.followers} followers`);
   return bits.join(' · ');
 }
 function asOfLabel(iso) {
@@ -117,12 +130,13 @@ function featuredPanel(f) {
   if (!f) return '';
   const st = f.stats || {};
   const asof = asOfLabel(f.asOf);
-  const stat = (n, label) => n == null ? '' : `<div class="stat"><b data-count="${n}">0</b><span>${label}</span></div>`;
-  const covers = (f.covers || []).map((c) => `<a class="cover" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title)}"><img src="${esc(c.image)}" alt="${esc(c.title)} cover" width="200" height="200" loading="lazy"><span>${esc(c.title)}</span></a>`).join('');
-  const samples = (f.samples || []).map((c) => `<button type="button" class="sample" data-sc-play="${esc(c.url)}" data-sc-title="${esc(c.title)}" aria-label="Play ${esc(c.title)} on SoundCloud">${c.image ? `<img src="${esc(c.image)}" alt="" width="56" height="56" loading="lazy">` : '<span class="noart" aria-hidden="true">♪</span>'}<span class="sample-meta"><b>${esc(c.title)}</b><small>${c.top && c.plays != null ? `Top track · ${c.plays.toLocaleString('en-US')} plays` : 'VOIDRIDE · SoundCloud'}</small></span><i>▶</i></button>`).join('');
-  const tops = f.topTracks || [];
+  const stat = (n, label) => (nz(n) ? `<div class="stat"><b data-count="${n}">0</b><span>${label}</span></div>` : '');
+  const covers = (f.covers || []).map((c) => `<a class="cover" ${ext(c.url)} title="${esc(c.title)}"><img src="${esc(c.image)}" alt="${esc(c.title)} cover" width="200" height="200" loading="lazy"><span>${esc(c.title)}</span></a>`).join('');
+  const samples = (f.samples || []).map((c) => `<button type="button" class="sample" data-sc-play="${esc(c.url)}" data-sc-title="${esc(c.title)}" aria-label="Play ${esc(c.title)} on SoundCloud">${c.image ? `<img src="${esc(c.image)}" alt="" width="56" height="56" loading="lazy">` : '<span class="noart" aria-hidden="true">♪</span>'}<span class="sample-meta"><b>${esc(c.title)}</b><small>${c.top && nz(c.plays) ? `Most played · ${c.plays.toLocaleString('en-US')} plays` : 'VOIDRIDE · SoundCloud'}</small></span><i>▶</i></button>`).join('');
+  const tops = (f.topTracks || []).filter((t) => nz(t.plays));
   const topMax = Math.max(1, ...tops.map((t) => t.plays || 0));
-  const topList = tops.map((t, k) => `<li style="--w:${((t.plays || 0) / topMax * 100).toFixed(1)}%"><span class="rank">${k + 1}</span><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a><b>${(t.plays ?? 0).toLocaleString('en-US')}</b><i aria-hidden="true"></i></li>`).join('');
+  const topList = tops.map((t, k) => `<li style="--w:${((t.plays || 0) / topMax * 100).toFixed(1)}%"><span class="rank">${k + 1}</span><a ${ext(t.url)}>${esc(t.title)}</a><b>${t.plays.toLocaleString('en-US')}</b><i aria-hidden="true"></i></li>`).join('');
+  const tiles = [stat(st.likes, 'Likes'), stat(st.reposts, 'Reposts'), stat(st.comments, 'Comments'), stat(st.downloads, 'Downloads'), stat(st.followers, 'Followers'), stat(st.tracks, 'Tracks'), stat(st.playlists, 'Albums')].join('');
   return `
     <div class="card featured" data-featured>
       <div class="feat-head">
@@ -133,44 +147,33 @@ function featuredPanel(f) {
           ${f.role ? `<p class="feat-role">${esc(f.role)}</p>` : ''}
           ${f.bio ? `<p class="feat-bio">${esc(f.bio)}</p>` : ''}
         </div>
-        <a class="qr feat-head-qr" href="${esc(f.profile)}" target="_blank" rel="noopener" aria-label="QR code linking to ${esc(f.name)} on SoundCloud">${f.qr}</a>
+        <a class="qr feat-head-qr" ${ext(f.profile)} aria-label="QR code: open ${esc(f.name)} on SoundCloud">${f.qr}</a>
       </div>
-      ${st.plays != null ? `<div class="feat-hero"><b data-count="${st.plays}">0</b><span>total plays across ${f.tracksSummed ?? st.tracks} public tracks</span></div>` : ''}
-      <div class="stats feat-stats">
-        ${stat(st.likes, 'Likes')}
-        ${stat(st.reposts, 'Reposts')}
-        ${stat(st.comments, 'Comments')}
-        ${stat(st.downloads, 'Downloads')}
-        ${stat(st.followers, 'Followers')}
-        ${stat(st.tracks, 'Tracks')}
-        ${stat(st.playlists, 'Albums')}
-      </div>
-      ${asof ? `<p class="url feat-asof">Summed from public SoundCloud counts on every track · as of ${esc(asof)}${f.statsSource === 'build' ? ' · refreshed at build' : ' · committed snapshot'}</p>` : ''}
-      ${topList ? `<h3>Top tracks by plays</h3><ol class="toptracks">${topList}</ol>` : ''}
-      <h3>Play a sample</h3>
-      <div class="samples">${samples}</div>
-      <div class="sc-player" hidden><iframe title="SoundCloud player" loading="lazy" allow="autoplay; encrypted-media" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-      <h3>Cover art</h3>
-      <div class="covers">${covers}</div>
-      <p class="url feat-link">Scan the QR or open <a href="${esc(f.profile)}" target="_blank" rel="noopener">${esc(host(f.profile))}</a></p>
+      ${nz(st.plays) ? `<div class="feat-hero"><b data-count="${st.plays}">0</b><span>plays${nz(f.tracksSummed || st.tracks) ? ` across ${f.tracksSummed || st.tracks} tracks` : ''}</span></div>` : ''}
+      ${tiles ? `<div class="stats feat-stats">${tiles}</div>` : ''}
+      ${asof ? `<p class="url feat-asof">Counted across every public track · as of ${esc(asof)}</p>` : ''}
+      ${topList ? `<h3>Most played tracks</h3><ol class="toptracks">${topList}</ol>` : ''}
+      ${samples ? `<h3>Listen</h3><div class="samples">${samples}</div><div class="sc-player" hidden><iframe title="SoundCloud player" loading="lazy" allow="autoplay; encrypted-media" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation" referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : ''}
+      ${covers ? `<h3>Covers</h3><div class="covers">${covers}</div>` : ''}
+      <p class="url feat-link">Scan the code or open <a ${ext(f.profile)}>${esc(host(f.profile))}</a></p>
     </div>`;
 }
 
-const SRC_LABEL = { live: 'Live site', readme: 'From the README', github: 'GitHub repository page' };
+const SRC_LABEL = { live: 'From the live site', readme: 'From the project page', github: 'From its GitHub page' };
 function shotFrame(p, v, cls = '') {
-  if (!v) return `<div class="frame ${cls} noshot">${emblem(p.name, 640, 400)}<span class="big">${esc(p.name)}</span></div>`;
+  if (!v) return `<div class="frame ${cls} noshot">${emblem(p.name, 640, 400)}${emo(mascot(p), 'bigemo', 120)}</div>`;
   const mobile = v.device === 'mobile';
-  return `<figure class="frame ${mobile ? 'phone' : ''} ${cls}"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>${esc(host(v.url))}</span></div><img src="${esc(v.image)}" alt="Screenshot: ${esc(p.name)} — ${esc(v.title)}" loading="lazy" decoding="async"></figure>`;
+  return `<figure class="frame ${mobile ? 'phone' : ''} ${cls}"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>${esc(host(v.url))}</span></div><img src="${esc(v.image)}" alt="Screenshot of ${esc(titleOf(p))}: ${esc(v.title)}" loading="lazy" decoding="async"></figure>`;
 }
 function gallery(p) {
   const sh = p.shots; const views = sh?.views || [];
-  if (!views.length) return `<div class="card gallery"><h3>Screens</h3>${shotFrame(p, null)}<p class="url">No screenshots yet. They are captured at build time.</p></div>`;
+  if (!views.length) return '';
   const thumbs = views.map((v, k) => `<button type="button" class="gthumb${k ? '' : ' on'}" data-shot="${k}" aria-label="Show ${esc(v.title)}"><img src="${esc(v.image)}" alt="" loading="lazy"><span>${esc(v.title)}</span></button>`).join('');
   const v0 = views[0];
   return `<div class="card gallery" data-gallery='${esc(JSON.stringify(views.map((v) => ({ t: v.title, u: v.url, i: v.image, d: v.device, b: v.blurred }))))}'>
-    <div class="ghead"><h3>Screens · ${views.length}</h3><span class="pill">${esc(SRC_LABEL[sh.source] || sh.source)}${sh.stale ? ' · previous capture' : ''}</span></div>
+    <div class="ghead"><h3>Screenshots</h3><span class="pill">${esc(SRC_LABEL[sh.source] || '')}${sh.stale ? ' · older picture' : ''}</span></div>
     <div class="gmain">${shotFrame(p, v0)}</div>
-    <div class="gcap"><b class="gtitle">${esc(v0.title)}</b><a class="glink" href="${esc(v0.url)}" target="_blank" rel="noopener">Open this view ↗</a><small class="gnote">${v0.blurred ? 'address-like text blurred · ' : ''}captured ${esc(dayLabel(sh.capturedAt))}</small></div>
+    <div class="gcap"><b class="gtitle">${esc(v0.title)}</b><a class="glink" ${ext(v0.url)}>Open this page ↗</a><small class="gnote">${v0.blurred ? 'Personal details blurred · ' : ''}taken ${esc(dayLabel(sh.capturedAt))}</small></div>
     <div class="gthumbs">${thumbs}</div>
   </div>`;
 }
@@ -178,150 +181,169 @@ function gallery(p) {
 function coreItems(p) {
   const f = (p.features || []).slice(0, 6).map((x) => ({ title: x.title, text: x.text }));
   const extra = [];
-  if (p.featured) extra.push({ title: `Featured artist: ${p.featured.name}`, text: [p.featured.role, featuredStatsLine(p.featured)].filter(Boolean).join(' — ') });
-  if (!f.length && p.summary) extra.push({ title: 'What it is', text: p.summary });
-  if (p.buildHours) extra.push({ title: 'Build effort', text: `About ${p.buildHours.hours} hours across ${p.buildHours.sessions} work sessions, estimated from ${p.buildHours.commitsCounted} commits.` });
-  if (p.homepage) extra.push({ title: 'Live site', text: host(p.homepage) });
-  return [...f, ...extra].slice(0, Math.max(6, f.length));
+  if (p.featured) extra.push({ title: `Meet ${p.featured.name}`, text: [p.featured.role, featuredStatsLine(p.featured)].filter(Boolean).join(' — ') });
+  return [...f, ...extra].filter((x) => x.title && x.text).slice(0, Math.max(6, f.length));
 }
 
 function buildHoursCard(p) {
   const b = p.buildHours;
-  if (!b) return '';
-  const months = (b.monthly || []).slice(-12); const mx = Math.max(0.1, ...months.map((m) => m.hours));
+  if (!b || !(b.hours > 0)) return '';
+  const months = (b.monthly || []).filter((m) => m.hours > 0).slice(-12); const mx = Math.max(0.1, ...months.map((m) => m.hours));
   const range = b.first && b.last ? `${dayLabel(b.first)} → ${dayLabel(b.last)}` : '';
   return `<div class="card hours">
-    <div class="hours-num"><b data-count="${b.hours}" data-dec="1">0</b><span>est. build hours, from commit history</span></div>
-    <p class="hours-meta"><span><b>${b.sessions}</b> sessions</span><span>${esc(range)}</span></p>
-    ${months.length > 1 ? `<div class="hbars" aria-label="Estimated hours per month">${months.map((m, k) => `<i title="${esc(m.month)}: ${m.hours} h" style="height:${Math.max(6, (m.hours / mx) * 100)}%;animation-delay:${k * 40}ms"></i>`).join('')}</div><div class="spark-cap"><span>${esc(monthYear(months[0].month + '-15'))}</span><span>hours / month</span><span>${esc(monthYear(months[months.length - 1].month + '-15'))}</span></div>` : ''}
-    <p class="hours-how">Commits per author grouped into sessions (gap ≤ ${Math.round(b.gapMinutes / 60 * 10) / 10} h) + ${b.sessionAllowanceMinutes} min per session${b.truncated ? ' · history truncated' : ''}. An estimate, not a timesheet.</p>
+    <div class="hours-num"><b data-count="${b.hours}" data-dec="1">0</b><span>Hours spent building</span></div>
+    <p class="hours-meta">${nz(b.sessions) ? `<span><b>${b.sessions}</b> work sessions</span>` : ''}${range ? `<span>${esc(range)}</span>` : ''}</p>
+    ${months.length > 1 ? `<div class="hbars" aria-label="Hours per month">${months.map((m, k) => `<i title="${esc(m.month)}: ${m.hours} h" style="height:${Math.max(6, (m.hours / mx) * 100)}%;animation-delay:${k * 40}ms"></i>`).join('')}</div><div class="spark-cap"><span>${esc(monthYear(months[0].month + '-15'))}</span><span>hours per month</span><span>${esc(monthYear(months[months.length - 1].month + '-15'))}</span></div>` : ''}
+    <p class="hours-how">A rough guess, based on when updates were saved.</p>
   </div>`;
 }
 
 function statGrid(p) {
-  const t = (n, label, suf = '') => n == null ? '' : `<div class="stat"><b data-count="${n}"${suf ? ` data-suf="${suf}"` : ''}>0</b><span>${label}</span></div>`;
-  return `<div class="stats stats8">
-    ${t(p.stars, 'Stars')}${t(p.forks, 'Forks')}${t(p.watchers, 'Watchers')}${t(p.openIssues, 'Open issues')}
-    ${t(p.contributors, 'Contributors')}${t(p.totalCommits, 'Total commits')}${t(Math.min(p.commits30d, 100), 'Commits · 30d', p.commits30d >= 100 ? '+' : '')}${t(p.releases, 'Releases')}
-  </div>`;
+  const t = (n, label, suf = '') => (nz(n) ? `<div class="stat"><b data-count="${n}"${suf ? ` data-suf="${suf}"` : ''}>0</b><span>${label}</span></div>` : '');
+  const tiles = [t(p.stars, 'Stars'), t(p.forks, 'Copies made'), t(p.watchers, 'People following'), t(p.openIssues, 'Open to-dos'), t(p.contributors, 'People who helped'), t(p.totalCommits, 'Updates made'), t(Math.min(p.commits30d, 100), 'Updates this month', p.commits30d >= 100 ? '+' : ''), t(p.releases, 'Versions released')].join('');
+  return tiles ? `<div class="stats stats8">${tiles}</div>` : '';
 }
 function metaRow(p) {
   const m = [];
-  if (p.created) m.push(['Created', dayLabel(p.created)]);
-  if (p.pushed) m.push(['Last push', ago(p.pushed)]);
-  if (p.latestRelease) m.push(['Latest release', `${p.latestRelease.tag} · ${dayLabel(p.latestRelease.date)}`]);
-  if (p.sizeKb != null) m.push(['Repo size', `${(p.sizeKb / 1024).toFixed(1)} MB`]);
-  if (p.pagesStatus) m.push(['GitHub Pages', p.pagesStatus]);
-  if (p.deployments) m.push(['Deployments', p.deployments.toLocaleString('en-US')]);
-  if (p.readmeWords) m.push(['README', `${p.readmeWords.toLocaleString('en-US')} words`]);
-  if (p.license) m.push(['License', p.license]);
-  return `<dl class="meta">${m.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  if (p.created) m.push(['Started', dayLabel(p.created)]);
+  if (p.pushed) m.push(['Last updated', ago(p.pushed)]);
+  if (p.latestRelease && p.latestRelease.tag) m.push(['Latest version', `${p.latestRelease.tag} · ${dayLabel(p.latestRelease.date)}`]);
+  const rows = m.filter(([, v]) => v && String(v).trim());
+  return rows.length ? `<dl class="meta">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
 }
-const STEPS = ['Overview', 'Core items', 'Screens'];
-const stepDots = () => `<div class="steps" role="group" aria-label="Slide steps">${STEPS.map((n, k) => `<button type="button" class="stepdot" data-step-go="${k}" aria-label="Step ${k + 1}: ${n}"><i>${k + 1}</i><span>${n}</span></button>`).join('')}<small class="stephint">click to continue</small></div>`;
+const STEPS = ['Intro', 'Highlights', 'Screenshots'];
+const stepDots = (avail) => `<div class="steps" role="group" aria-label="Slide steps">${STEPS.map((n, k) => (avail[k] ? `<button type="button" class="stepdot" data-step-go="${k}" aria-label="Step ${k + 1}: ${n}"><i>${k + 1}</i><span>${n}</span></button>` : '')).join('')}<small class="stephint">click anywhere to continue</small></div>`;
+const productCard = (p) => `<div class="card qrcard">
+      <a class="qr" ${ext(p.product.url)} aria-label="QR code: open ${esc(titleOf(p))}">${p.productQr}</a>
+      <p>Scan to open <b>${esc(titleOf(p))}</b><br><a ${ext(p.product.url)}>${esc(host(p.product.url))}</a></p>
+    </div>`;
+function decoLayer(p) {
+  const r = rng(hash(p.name + 'deco')); const list = pal(p);
+  return `<div class="deco" aria-hidden="true">${Array.from({ length: 7 }, (_, k) => `<span style="left:${(r() * 96).toFixed(1)}%;top:${(r() * 92).toFixed(1)}%;--d:${(6 + r() * 8).toFixed(1)}s;--s:${(34 + r() * 40).toFixed(0)}px;--r:${(r() * 40 - 20).toFixed(0)}deg;animation-delay:${(-r() * 8).toFixed(1)}s">${emo(list[k % list.length], '', 80)}</span>`).join('')}</div>`;
+}
 
 function projectSlide(p, i, total) {
-  const el = document.createElement('section'); el.className = 'slide project' + (p.featured ? ' has-featured' : ''); el.setAttribute('aria-label', p.name);
-  el.dataset.step = '0';
+  const el = document.createElement('section'); el.className = 'slide project' + (p.featured ? ' has-featured' : ''); el.setAttribute('aria-label', titleOf(p));
   el.style.setProperty('--h', hueOf(p.name));
   const items = coreItems(p);
-  const tag = p.description || p.summary || 'Public GitHub project';
-  const repoQr = `<div class="card qrcard">
-      <a class="qr" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="QR code linking to ${esc(p.name)} on GitHub">${p.qr}</a>
-      <p>Scan to open <b>${esc(p.name)}</b><br><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(host(p.url))}</a>
-      ${p.homepage ? `<br><a href="${esc(p.homepage)}" target="_blank" rel="noopener">${esc(host(p.homepage))}</a>` : ''}</p>
-      ${p.homepage && p.homepageQr ? `<a class="qr qr2" href="${esc(p.homepage)}" target="_blank" rel="noopener" aria-label="QR code linking to the ${esc(p.name)} live site">${p.homepageQr}</a>` : ''}
-    </div>`;
+  const hasShots = !!(p.shots && p.shots.views && p.shots.views.length);
+  const avail = [true, items.length > 0, hasShots];
+  el.dataset.avail = avail.map((a) => (a ? 1 : 0)).join('');
+  el.dataset.step = '0';
   const first = (p.shots?.views || []).find((v) => v.device !== 'mobile') || (p.shots?.views || [])[0];
   const mob = (p.shots?.views || []).find((v) => v.device === 'mobile');
+  const pal4 = pal(p);
   const hero = `<div class="card shothero">
-      <div class="ghead"><h3>${p.shots ? esc(SRC_LABEL[p.shots.source] || 'Screens') : 'Preview'}</h3>${p.shots ? `<span class="pill">${p.shots.views.length} screens · step 3</span>` : ''}</div>
+      <div class="ghead"><h3>${p.shots ? esc(SRC_LABEL[p.shots.source] || 'Preview') : 'Preview'}</h3>${hasShots ? `<span class="pill">${p.shots.views.length} screenshots</span>` : ''}</div>
       <div class="herostack">${shotFrame(p, first)}${mob && mob !== first ? shotFrame(p, mob, 'mini-phone') : ''}</div>
     </div>`;
+  const stats = statGrid(p), meta = metaRow(p), hours = buildHoursCard(p);
+  const galleryHtml = gallery(p);
   el.innerHTML = `
+  ${decoLayer(p)}
   <div class="col">
-    <div class="kicker"><span>Project ${String(i + 1).padStart(2, '0')} / ${total}</span>${p.sources.map((s) => `<span class="pill">${s === 'pinned' ? '📌 pinned' : s === 'always' ? '★ always shown' : '⚡ most active'}</span>`).join('')}${p.featured ? `<span class="pill">featured: ${esc(p.featured.name)}</span>` : ''}<span>updated ${ago(p.pushed)}</span></div>
-    <h1 class="name">${esc(p.name)}</h1>
-    <p class="tag">${esc(tag)}</p>
+    <div class="kicker"><span>Project ${i + 1} of ${total}</span>${p.featured ? `<span class="pill">Featuring ${esc(p.featured.name)}</span>` : ''}<span>${p.pushed ? 'Updated ' + ago(p.pushed) : ''}</span></div>
+    <div class="titlerow">${emo(mascot(p), 'mascot', 64)}<h1 class="name">${esc(titleOf(p))}</h1></div>
+    <p class="oneliner">${esc(p.oneLiner || '')}</p>
     <div class="linkrow">
-      <a class="btn primary" href="${esc(p.url)}" target="_blank" rel="noopener">View repository ↗</a>
-      ${p.homepage ? `<a class="btn" href="${esc(p.homepage)}" target="_blank" rel="noopener">Live site ↗</a>` : ''}
-      ${p.featured?.profile ? `<a class="btn" href="${esc(p.featured.profile)}" target="_blank" rel="noopener">${esc(p.featured.name)} on SoundCloud ↗</a>` : ''}
+      <a class="btn primary" ${ext(p.product.url)}>${esc(productLabel(p))} ↗</a>
     </div>
-    ${stepDots()}
+    ${stepDots(avail)}
     <div class="swap">
       <div class="intro">
-        ${buildHoursCard(p)}
-        ${statGrid(p)}
-        ${metaRow(p)}
-        <button class="hint" data-act="open" type="button"><i>＋</i> Click to reveal ${items.length} core items</button>
+        ${hours}${stats}${meta}
+        ${items.length ? `<button class="hint" data-act="open" type="button"><i>＋</i> Click to see the highlights</button>` : ''}
       </div>
       <div class="core">
-        <div class="coretitle"><h2>Core items</h2><small>click an item to spotlight it · click the slide for screens</small></div>
+        <div class="coretitle"><h2>Highlights</h2><small>click one to read more${hasShots ? ' · click the slide for screenshots' : ''}</small></div>
         ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
-        <div class="items">${items.map((it, k) => `<button class="item" style="--i:${k}" type="button" data-item><span class="n">${String(k + 1).padStart(2, '0')}</span><h4>${esc(it.title)}</h4><p>${esc(it.text)}</p></button>`).join('')}</div>
+        <div class="items">${items.map((it, k) => `<button class="item" style="--i:${k}" type="button" data-item>${emo(pal4[k % pal4.length], 'bullet', 24)}<h4>${esc(it.title)}</h4><p>${esc(it.text)}</p></button>`).join('')}</div>
       </div>
     </div>
-    ${p.featured ? repoQr.replace('card qrcard', 'card qrcard compact') : ''}
   </div>
   <div class="col visual">
-    <div class="vis-a">${p.featured ? featuredPanel(p.featured) : hero + repoQr}</div>
-    <div class="vis-b">${gallery(p)}${p.featured ? '' : repoQr}</div>
+    <div class="vis-a">${p.featured ? featuredPanel(p.featured) : hero + productCard(p)}</div>
+    <div class="vis-b">${galleryHtml}${productCard(p)}</div>
   </div>`;
   return el;
 }
 
 function titleSlide() {
   const el = document.createElement('section'); el.className = 'slide hero'; el.setAttribute('aria-label', 'Title');
-  const o = data.owner, n = data.projects.length;
+  const o = data.owner, n = data.projects.length, d = data.deck || {};
+  const first = String(o.name || o.login).split(' ')[0];
+  const dk = d.emoji || [];
   el.innerHTML = `
+  <div class="deco" aria-hidden="true">${dk.slice(0, 9).map((e, k) => { const r = rng(hash('hero' + k)); return `<span style="left:${(r() * 94).toFixed(1)}%;top:${(r() * 90).toFixed(1)}%;--d:${(7 + r() * 8).toFixed(1)}s;--s:${(40 + r() * 40).toFixed(0)}px;--r:${(r() * 40 - 20).toFixed(0)}deg;animation-delay:${(-r() * 8).toFixed(1)}s">${emo(e, '', 96)}</span>`; }).join('')}</div>
   <div class="col">
-    <div class="kicker"><span>Interactive showcase</span><span class="pill">${n} projects</span><span class="pill">auto-built from GitHub</span></div>
-    <h1 class="name">Top Projects<br>by ${esc(o.name)}</h1>
-    <p class="tag">Pinned and most-active public repositories — one slide each. Every repo on GitHub is the single source of truth: stats, estimated build hours, README highlights and real screenshots are refreshed automatically at build time.</p>
-    <div class="linkrow"><a class="btn primary" href="${esc(o.url)}" target="_blank" rel="noopener">@${esc(o.login)} on GitHub ↗</a><span class="url">${esc(host(o.url))}</span></div>
-    <div class="linkrow"><button class="btn" data-go="1" type="button">Start the tour →</button><span class="hint"><i>→</i> or press the right arrow key</span></div>
-    <div class="card qrcard" style="max-width:420px"><a class="qr" href="${esc(o.url)}" target="_blank" rel="noopener" aria-label="QR code linking to the GitHub profile">${o.qr}</a><p>Scan for the GitHub profile<br><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(host(o.url))}</a></p></div>
+    <div class="kicker"><span>${esc(first)}’s projects</span><span class="pill">${n} projects</span><span class="pill">Updates on its own</span></div>
+    <h1 class="name">${esc(first)}’s latest<br>projects</h1>
+    <p class="tag">${esc(first)}’s latest projects, one per slide. Everything here updates on its own.</p>
+    ${data.theme ? `<p class="theme"><span class="theme-k">Theme</span> ${emo(dk[8] || dk[0], 'bullet', 22)} ${esc(data.theme)}</p>` : ''}
+    <div class="linkrow"><button class="btn primary" data-go="1" type="button">Start →</button><a class="btn" ${ext(d.homeUrl || o.url)}>${esc(d.homeLabel || 'Website')} ↗</a><span class="hint"><i>→</i> or press the right arrow key</span></div>
+    ${d.qr ? `<div class="card qrcard" style="max-width:420px"><a class="qr" ${ext(d.url)} aria-label="QR code: open this slideshow on your phone">${d.qr}</a><p>Scan to open this on your phone<br><a ${ext(d.url)}>${esc(host(d.url))}</a></p></div>` : ''}
   </div>
-  <div class="col"><div class="heroart">${data.projects.map((p, k) => `<a class="mini" href="#/${k + 1}" data-go="${k + 1}" style="--h:${hueOf(p.name)}">${emblem(p.name, 120, 120, 0.4)}<span>${esc(p.name)}</span></a>`).join('')}</div>
-    <p class="url">Generated ${new Date(data.generatedAt).toUTCString()} · window ${data.selection.windowDays} days</p></div>`;
+  <div class="col"><div class="heroart">${data.projects.map((p, k) => `<a class="mini" href="#/${k + 1}" data-go="${k + 1}" style="--h:${hueOf(p.name)}">${emblem(p.name, 120, 120, 0.4)}${emo(mascot(p), 'mini-emo', 56)}<span>${esc(titleOf(p))}</span></a>`).join('')}</div></div>`;
   return el;
 }
 function endSlide() {
   const el = document.createElement('section'); el.className = 'slide hero'; el.setAttribute('aria-label', 'Closing');
-  const o = data.owner;
+  const o = data.owner, d = data.deck || {};
+  const first = String(o.name || o.login).split(' ')[0];
+  const at = d.attribution || {};
   el.innerHTML = `
+  <div class="deco" aria-hidden="true">${(d.emoji || []).slice(4, 12).map((e, k) => { const r = rng(hash('end' + k)); return `<span style="left:${(r() * 94).toFixed(1)}%;top:${(r() * 90).toFixed(1)}%;--d:${(7 + r() * 8).toFixed(1)}s;--s:${(40 + r() * 40).toFixed(0)}px;--r:${(r() * 40 - 20).toFixed(0)}deg;animation-delay:${(-r() * 8).toFixed(1)}s">${emo(e, '', 96)}</span>`; }).join('')}</div>
   <div class="col">
-    <div class="kicker"><span>That’s the tour</span></div>
-    <h1 class="name">Explore<br>every repo</h1>
-    <p class="tag">Everything here is public and open. Pick a project to dive in, or follow the profile for what ships next.</p>
-    <div class="linkrow"><a class="btn primary" href="${esc(o.url)}" target="_blank" rel="noopener">@${esc(o.login)} on GitHub ↗</a><span class="url">${esc(host(o.url))}</span></div>
-    <div class="card qrcard" style="max-width:420px"><a class="qr" href="${esc(o.url)}" target="_blank" rel="noopener" aria-label="QR code linking to the GitHub profile">${o.qr}</a><p>Scan for the GitHub profile<br><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(host(o.url))}</a></p></div>
-    <button class="btn" data-go="0" type="button">↺ Restart</button>
+    <div class="kicker"><span>That’s all for now</span></div>
+    <h1 class="name">Thanks for<br>looking</h1>
+    <p class="tag">Pick a project to open it, or visit ${esc(first)}’s website to see more.</p>
+    <div class="linkrow"><a class="btn primary" ${ext(d.homeUrl || o.url)}>${esc(d.homeLabel || 'Website')} ↗</a><button class="btn" data-go="0" type="button">↺ Start over</button></div>
+    ${d.homeQr ? `<div class="card qrcard" style="max-width:420px"><a class="qr" ${ext(d.homeUrl)} aria-label="QR code: open ${esc(d.homeLabel || 'the website')}">${d.homeQr}</a><p>Scan to visit<br><a ${ext(d.homeUrl)}>${esc(host(d.homeUrl))}</a></p></div>` : ''}
+    ${at.text ? `<p class="url credit">${emo((d.emoji || [])[0], 'bullet', 18)} <a ${ext(at.url)}>${esc(at.text)}</a> · <a ${ext(at.license)}>CC BY 4.0</a></p>` : ''}
   </div>
-  <div class="col"><div class="card"><h3>All projects</h3><ul class="endlist">${data.projects.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}<span>↗</span></a></li>`).join('')}</ul></div></div>`;
+  <div class="col"><div class="card"><h3>All projects</h3><ul class="endlist">${data.projects.map((p) => `<li><a ${ext(p.product.url)}>${emo(mascot(p), 'bullet', 22)}<b>${esc(titleOf(p))}</b><span>↗</span></a></li>`).join('')}</ul></div></div>`;
   return el;
 }
 
-function labelOf(i) { return i === 0 ? 'Intro' : i === slides.length - 1 ? 'End' : data.projects[i - 1].name; }
+function labelOf(i) { return i === 0 ? 'Intro' : i === slides.length - 1 ? 'End' : titleOf(data.projects[i - 1]); }
 
 function build() {
   slides = [titleSlide(), ...data.projects.map((p, i) => projectSlide(p, i, data.projects.length)), endSlide()];
   slides.forEach((s) => { stage.appendChild(s); setStep(s, 0); });
-  $('#owner-label').textContent = '@' + data.owner.login;
+  $('#owner-label').textContent = data.owner.name || ('@' + data.owner.login);
+  $('#themebar').innerHTML = data.theme ? `${emo((data.deck?.emoji || [])[8], '', 16)}<span>${esc(data.theme)}</span>` : '';
   const names = slides.map((_, i) => labelOf(i));
-  $('#thumbs').innerHTML = names.map((n, i) => `<button class="thumb" role="tab" data-go="${i}" aria-label="${esc(n)}" style="--h:${i === 0 || i === names.length - 1 ? 200 : hueOf(n)}">${emblem(i === 0 ? 'intro' : i === names.length - 1 ? 'end' : n, 88, 50, 0.3)}<span>${esc(n)}</span></button>`).join('');
+  const mas = (i) => (i === 0 || i === names.length - 1 ? (data.deck?.emoji || [])[i ? 1 : 0] : mascot(data.projects[i - 1]));
+  $('#thumbs').innerHTML = names.map((n, i) => `<button class="thumb" role="tab" data-go="${i}" aria-label="${esc(n)}" style="--h:${i === 0 || i === names.length - 1 ? 200 : hueOf(data.projects[i - 1].name)}">${emblem(i === 0 ? 'intro' : i === names.length - 1 ? 'end' : data.projects[i - 1].name, 88, 50, 0.3)}${emo(mas(i), 'thumb-emo', 22)}<span>${esc(n)}</span></button>`).join('');
   $('#dots').innerHTML = names.map((n, i) => `<button data-go="${i}" aria-label="Go to ${esc(n)}" title="${esc(n)}"></button>`).join('');
-  $('#overview-grid').innerHTML = names.map((n, i) => `<button class="ov" data-go="${i}" style="--h:${i === 0 || i === names.length - 1 ? 200 : hueOf(n)}">${emblem(n + i, 300, 190, 0.6)}<b>${esc(n)}</b><small>${i === 0 ? 'Title' : i === names.length - 1 ? 'Closing' : 'Slide ' + (i + 1)}</small></button>`).join('');
+  $('#overview-grid').innerHTML = names.map((n, i) => `<button class="ov" data-go="${i}" style="--h:${i === 0 || i === names.length - 1 ? 200 : hueOf(data.projects[i - 1].name)}">${emblem(n + i, 300, 190, 0.6)}${emo(mas(i), 'ov-emo', 56)}<b>${esc(n)}</b><small>${i === 0 ? 'Start' : i === names.length - 1 ? 'The end' : 'Project ' + i}</small></button>`).join('');
+  document.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+}
+
+/* emoji confetti when the slide changes */
+function burst(list) {
+  if (reduce || !list || !list.length) return;
+  const box = document.createElement('div'); box.className = 'burst'; box.setAttribute('aria-hidden', 'true');
+  const n = innerWidth < 700 ? 8 : 14;
+  for (let k = 0; k < n; k++) {
+    const e = list[k % list.length]; const r = Math.random;
+    const img = document.createElement('img'); img.className = 'emo fly'; img.src = `emoji/${e.code}.webp`; img.alt = ''; img.width = 56; img.height = 56;
+    img.style.cssText = `left:${(r() * 100).toFixed(1)}%;--dx:${(r() * 260 - 130).toFixed(0)}px;--dy:${(-260 - r() * 320).toFixed(0)}px;--rot:${(r() * 540 - 270).toFixed(0)}deg;--sz:${(34 + r() * 40).toFixed(0)}px;animation-delay:${(r() * 0.25).toFixed(2)}s`;
+    box.appendChild(img);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 1700);
 }
 
 function go(i, { instant } = {}) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === cur) return;
   slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('before', k < i); if (k !== i) setStep(s, 0); s.toggleAttribute('inert', k !== i); });
+  const first = cur < 0;
   cur = i; seen.add(i);
   const s = slides[i]; s.scrollTop = 0;
   const p = data.projects[i - 1];
+  if (!first) burst(p ? pal(p) : data.deck?.emoji?.slice(0, 6));
   const hue = p ? hueOf(p.name) : 165 + (i ? 60 : 0);
   document.documentElement.style.setProperty('--h', hue); bgState.tHue = hue; bgState.mode = i;
   $('#counter').innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(slides.length).padStart(2, '0')} · ${esc(labelOf(i))}`;
@@ -332,25 +354,35 @@ function go(i, { instant } = {}) {
   if (location.hash !== `#/${i}`) history.replaceState(null, '', `#/${i}`);
   setTimeout(() => countUp(s), 250);
 }
+const availOf = (s) => String(s.dataset.avail || '111').split('').map((c) => c === '1');
 function setStep(s, n) {
   if (!s?.classList.contains('project')) return;
+  const av = availOf(s);
   n = Math.max(0, Math.min(2, n));
+  while (n > 0 && !av[n]) n--;
   s.dataset.step = String(n);
   s.classList.toggle('open', n >= 1);
   s.classList.toggle('shots', n === 2);
-  s.querySelectorAll('.stepdot').forEach((d, k) => { d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); d.setAttribute('aria-pressed', k === n); });
-  const hint = s.querySelector('.stephint'); if (hint) hint.textContent = n < 2 ? 'click to continue' : 'click again for the next slide';
+  s.querySelectorAll('.stepdot').forEach((d) => { const k = +d.dataset.stepGo; d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); d.setAttribute('aria-pressed', k === n); });
+  const last = av.lastIndexOf(true);
+  const hint = s.querySelector('.stephint'); if (hint) hint.textContent = n < last ? 'click anywhere to continue' : 'click again for the next project';
   if (n === 1) s.querySelectorAll('.item').forEach((x) => x.classList.remove('on'));
   if (n === 2 && innerWidth <= 900) s.querySelector('.vis-b')?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
 }
-// One click / Space / Enter = one step: overview → core items → screens → next slide.
+// One click / Space / Enter = one step: intro → highlights → screenshots → next slide (steps with nothing to show are skipped).
 function advance() {
   const s = slides[cur];
   if (!s?.classList.contains('project')) { go(cur + 1); return; }
-  const n = +s.dataset.step || 0;
-  if (n < 2) setStep(s, n + 1); else go(cur + 1);
+  const n = +s.dataset.step || 0; const av = availOf(s);
+  let next = -1; for (let k = n + 1; k < 3; k++) if (av[k]) { next = k; break; }
+  if (next >= 0) setStep(s, next); else go(cur + 1);
 }
-const toggle = (force) => { const s = slides[cur]; if (!s?.classList.contains('project')) return; const n = +s.dataset.step || 0; setStep(s, force === false ? n - 1 : force === true ? n + 1 : n === 0 ? 1 : 0); };
+function stepBy(dir) {
+  const s = slides[cur]; if (!s?.classList.contains('project')) return;
+  const n = +s.dataset.step || 0; const av = availOf(s);
+  for (let k = n + dir; k >= 0 && k < 3; k += dir) if (av[k]) { setStep(s, k); return; }
+}
+const toggle = (force) => stepBy(force === false ? -1 : 1);
 
 /* ---------- input ---------- */
 

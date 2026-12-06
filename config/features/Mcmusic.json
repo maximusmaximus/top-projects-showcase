@@ -125,20 +125,43 @@
   },
   "coreItems": [
     {
-      "title": "AI music producer on Telegram",
-      "text": "Generate music, songs, sound effects and audio on demand by chatting with a Hermes Agent powered by Venice AI."
+      "title": "A music maker you chat with",
+      "text": "Ask on Telegram and it makes songs, sounds and effects for you."
     },
     {
-      "title": "Six generation models",
-      "text": "Songs with vocals, full songs with genre control, complex structure, ambient loops, foley and cinematic cues, each routed to a fitting model."
+      "title": "Six ways to make sound",
+      "text": "Songs with vocals, full songs, loops, sound effects and film-style cues."
     },
     {
-      "title": "SoundCloud Analyzer",
-      "text": "Analyzes public SoundCloud playlists with AI tagging and descriptions, and stores tracks in a vector database for semantic search."
+      "title": "Learns from your playlists",
+      "text": "It listens to public SoundCloud playlists, tags every track, and lets you search by feel."
     },
     {
-      "title": "Master producer",
-      "text": "A multi-stem mix and master skill, plus saved producer profiles for reusable presets."
+      "title": "Mix and master",
+      "text": "It can blend several parts into one finished track and remember your favorite settings."
     }
-  ]
+  ],
+  "oneLiner": "Make music by chatting with an AI",
+  "replaceCoreItems": true,
+  "live": "https://soundcloud.com/ridethevoid",
+  "productLabel": "Listen to VOIDRIDE",
+  "views": [
+    {
+      "title": "VOIDRIDE on SoundCloud",
+      "path": ""
+    },
+    {
+      "title": "Popular tracks",
+      "path": "/popular-tracks"
+    },
+    {
+      "title": "All tracks",
+      "path": "/tracks"
+    }
+  ],
+  "dismiss": [
+    "#onetrust-accept-btn-handler",
+    "button[aria-label=\"Close\"]"
+  ],
+  "title": "McMusic"
 }

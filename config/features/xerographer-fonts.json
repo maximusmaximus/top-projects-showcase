@@ -19,24 +19,27 @@
   ],
   "coreItems": [
     {
-      "title": "1,376 original typefaces",
-      "text": "Drawn since 2012: eroded, cartoon, script, horror, stencil, and the rest of the photocopy cabinet, all in one library."
+      "title": "1,376 original fonts",
+      "text": "Drawn by Max since 2012, from eroded and cartoon to script and horror."
     },
     {
-      "title": "A page for every face",
-      "text": "The catalog at fonts.grok.me lets you set type, share a composition, and license commercial use for each face."
+      "title": "A page for every font",
+      "text": "Type your own words, share what you made, and get a license for business use."
     },
     {
-      "title": "Agentic font licensing",
-      "text": "AI agents can find, preview and license Xerographer faces for commercial use on their own."
+      "title": "Licensing for AI helpers",
+      "text": "AI helpers can look at fonts and license them for commercial use on their own."
     },
     {
       "title": "The Specimen Ledger",
-      "text": "All 1,376 typefaces in one 530-page hardcover, a numbered limited edition of 500 copies."
+      "text": "All 1,376 fonts in one 530-page hardcover, limited to 500 copies."
     }
   ],
   "dismiss": [
     "[aria-label=\"Close\"]",
     "button:has-text(\"×\")"
-  ]
+  ],
+  "oneLiner": "Over a thousand fonts drawn by Max",
+  "replaceCoreItems": true,
+  "title": "Xerographer Fonts"
 }

@@ -28,7 +28,8 @@
   ],
   "include": [
     "poa-logo-bezel-hex",
-    "lumen-bath"
+    "lumen-bath",
+    "AVCLUB"
   ],
   "nameTokens": [
     "infra",
@@ -83,6 +84,7 @@
     "consume .* quota"
   ],
   "always": [
-    "lumen-bath"
+    "lumen-bath",
+    "AVCLUB"
   ]
 }

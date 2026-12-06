@@ -1,0 +1,33 @@
+{
+  "oneLiner": "A club for sharing ideas and building together",
+  "coreItems": [
+    {
+      "title": "Share ideas and build",
+      "text": "Bring a device and an idea, share it with the room, then build it."
+    },
+    {
+      "title": "Regular nights",
+      "text": "Meet in person, build for a few hours, then look at what got made."
+    },
+    {
+      "title": "Open to members",
+      "text": "Membership and regular events keep the club going."
+    }
+  ],
+  "replaceCoreItems": true,
+  "live": "https://avclub.grok.me/",
+  "views": [
+    {
+      "title": "Home",
+      "path": "/"
+    }
+  ],
+  "note": "Live site found from the repo: the title and the repo history match (avclub.grok.me).",
+  "emoji": [
+    "clapper",
+    "handshake",
+    "party",
+    "tv"
+  ],
+  "title": "AVCLUB"
+}

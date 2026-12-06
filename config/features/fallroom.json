@@ -8,20 +8,23 @@
   ],
   "coreItems": [
     {
-      "title": "A vertical fidget room",
-      "text": "Objects from 1/100 to 10x a reference size fall into a plaster room; tilt the phone and the pile slides and tumbles."
+      "title": "A fidget room",
+      "text": "Toys of every size drop into a plaster room; tilt your phone and the pile slides."
     },
     {
-      "title": "Phone as controller",
-      "text": "On desktop the link button pairs a phone; its gyroscope moves the pile and its buttons explode, grow, paint, toss or freeze a toy."
+      "title": "Your phone as a remote",
+      "text": "On a computer, pair your phone and use its tilt and buttons to shake, grow, paint or freeze toys."
     },
     {
-      "title": "Materials with voices",
-      "text": "Each material has its own sound; glass, ice and jelly balls pop into liquid that sloshes with the tilt."
+      "title": "Materials with sounds",
+      "text": "Each material sounds different, and glass, ice and jelly pop into liquid that sloshes."
     },
     {
-      "title": "GSS and three.js",
-      "text": "A switch toggles between a GSS shader renderer and a three.js renderer with the full pile, door, and passage."
+      "title": "Two looks",
+      "text": "Switch between two ways of drawing the room."
     }
-  ]
+  ],
+  "oneLiner": "A tilting room of falling toys",
+  "replaceCoreItems": true,
+  "title": "Fallroom"
 }

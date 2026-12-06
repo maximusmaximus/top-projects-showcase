@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  models: read   # GitHub Models for the plain one-line summaries (falls back to a plain heuristic if unavailable)
 
 concurrency:
   group: pages
@@ -36,8 +37,14 @@ jobs:
             site/shots
             site/data/shots.json
             site/data/voidride.json
+            site/data/summaries.json
           key: captures-${{ github.run_id }}
           restore-keys: captures-
+
+      - name: Emoji pictures (downloads only the ones not committed yet)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/emoji-assets.mjs
 
       - name: VOIDRIDE SoundCloud stats (public counts, keeps last good snapshot on failure)
         continue-on-error: true
@@ -66,6 +73,16 @@ jobs:
         timeout-minutes: 25
         run: node scripts/capture-screenshots.mjs
 
+      - name: Plain one-line summaries and deck theme (cached by content hash)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUMMARY_API_URL: ${{ secrets.SUMMARY_API_URL }}
+          SUMMARY_API_KEY: ${{ secrets.SUMMARY_API_KEY }}
+          SUMMARY_MODEL: ${{ secrets.SUMMARY_MODEL }}
+        run: node scripts/summarize.mjs
+
       - name: Merge screenshots + live-site features into the deck data
         continue-on-error: true
         run: node scripts/merge-site.mjs
@@ -81,6 +98,7 @@ jobs:
             site/shots
             site/data/shots.json
             site/data/voidride.json
+            site/data/summaries.json
           key: captures-${{ github.run_id }}
 
       - uses: actions/configure-pages@v5

@@ -7,20 +7,31 @@
   ],
   "coreItems": [
     {
-      "title": "Location-bound 3D AR art",
-      "text": "Humans in real life and AI agents co-create persistent 3D voxel sculptures and models anchored to real-world coordinates."
+      "title": "Paint on real places",
+      "text": "Pick a spot in the real world and paint a 3D picture there that stays put."
     },
     {
-      "title": "Proof of Location",
-      "text": "Placements are verified by Camera + Gyro + GPS + ORB Proof of Location."
+      "title": "People and AI paint together",
+      "text": "You and AI helpers can build the same artwork."
     },
     {
-      "title": "Virtual Land",
-      "text": "Pinned to IPFS and R2 and minted on Robinhood Chain with an automated 5% / 3% / 2% royalty split."
+      "title": "It checks you're really there",
+      "text": "Your phone's camera, motion and location confirm you are at the spot."
+    },
+    {
+      "title": "Own a piece of land",
+      "text": "Finished spots become collectible digital land, with royalties split automatically."
+    },
+    {
+      "title": "Explore cities in 3D",
+      "text": "Fly around a tilted 3D map with real buildings."
     }
   ],
   "dismiss": [
     "button:has-text(\"Skip to Map\")",
     "button:has-text(\"Skip\")"
-  ]
+  ],
+  "oneLiner": "Paint graffiti on real-world places in 3D",
+  "replaceCoreItems": true,
+  "title": "Graffiland"
 }

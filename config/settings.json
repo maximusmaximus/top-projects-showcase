@@ -56,6 +56,17 @@
       "creativecommons.org",
       "wikipedia.org"
     ],
-    "maxBlurredText": 40
+    "maxBlurredText": 40,
+    "blockRequests": "(doubleclick|googlesyndication|googleadservices|adservice|adsystem|amazon-adsystem|criteo|adnxs|pubmatic|rubiconproject|openx\\.net|casalemedia|moatads|scorecardresearch|adform|taboola|outbrain|adsrvr|ads\\.|/ads/|\\bgpt\\.js|ad\\.sndcdn|soundcloud\\.com/(ads|tracking)|sndcdn\\.com/ads|audio-ads|cdn\\.ads|ads-)"
+  },
+  "deck": {
+    "homeUrl": "https://maxi.grok.me/",
+    "homeLabel": "Max's website",
+    "pagesUrl": "https://maximusmaximus.github.io/top-projects-showcase/"
+  },
+  "summaries": {
+    "maxWords": 10,
+    "model": "openai/gpt-4.1-mini",
+    "promptVersion": 1
   }
 }

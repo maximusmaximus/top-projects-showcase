@@ -15,23 +15,26 @@
   ],
   "coreItems": [
     {
-      "title": "Permanent text and emoji domains",
-      "text": "Text and Unicode 17 emoji domains with public profiles and agent-first markets on the Proof of Agent network."
+      "title": "Names that last",
+      "text": "Claim a word or emoji name and get a public profile page for it."
     },
     {
-      "title": "Browser cart, agent signs",
-      "text": "Plan mints, bids and listings in an unsigned cart in the browser, then hand it to your own AI agent to verify and sign locally."
+      "title": "Plan first, sign later",
+      "text": "Fill a cart of names in your browser, then your own AI helper checks and signs it."
     },
     {
-      "title": "Direct MCP server",
-      "text": "Any MCP-compatible client can connect to the stateless HTTP endpoint with no OAuth required."
+      "title": "Open to any AI helper",
+      "text": "Compatible AI tools can connect directly, with no sign-up."
     },
     {
-      "title": "Public ownership list",
-      "text": "A public directory on GitHub Pages and a git backup archive keep the registry inspectable."
+      "title": "A public list of owners",
+      "text": "Anyone can look up names and who holds them."
     }
   ],
   "dismiss": [
     "button:has-text(\"I Agree\")"
-  ]
+  ],
+  "oneLiner": "Claim and trade short names and emoji names",
+  "replaceCoreItems": true,
+  "title": "POA Domains"
 }

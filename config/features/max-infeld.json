@@ -20,16 +20,19 @@
   ],
   "coreItems": [
     {
-      "title": "One public site, three practices",
-      "text": "Max Infeld as artist, designer, and engineer, with a section for each."
+      "title": "One site, three sides",
+      "text": "Max as an artist, a designer and an engineer."
     },
     {
-      "title": "Live sections",
-      "text": "Marisol Vengas, the Christie's Curio Cards lot, Xerographer Fonts, VOIDRIDE, Alien Worlds, McClaw, and the grok.me works."
+      "title": "Selected work",
+      "text": "Art, fonts, music and software, each with its own page."
+    },
+    {
+      "title": "Based in San Francisco and Chico",
+      "text": "A public practice built around work people can use."
     }
   ],
-  "drop": [
-    "SUNLIT",
-    "^MAX INFELD$"
-  ]
+  "oneLiner": "Max's home page: art, fonts and software",
+  "replaceCoreItems": true,
+  "title": "Max Infeld"
 }

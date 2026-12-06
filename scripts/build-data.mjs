@@ -25,6 +25,15 @@ const HIDE_INCLUDE = new Set((HIDE_CFG.include || []).map(String));
 const HIDE_TOKENS = new Set((HIDE_CFG.nameTokens || []).map((t) => String(t).toLowerCase()));
 const HIDE_TEXT = (HIDE_CFG.textPatterns || []).map((p) => new RegExp(p, 'i'));
 const ALWAYS = (HIDE_CFG.always || []).map(String);
+const EMOJI = JSON.parse(await readFile(new URL('../config/emoji.json', import.meta.url), 'utf8'));
+function pickEmoji(names, text, seed) {
+  let list = Array.isArray(names) && names.length ? names : null;
+  if (!list) {
+    const hit = EMOJI.rules.find((r) => new RegExp(r.match, 'i').test(text));
+    list = hit ? hit.emoji : EMOJI.default;
+  }
+  return list.filter((n) => EMOJI.codes[n]).map((n) => ({ name: n, code: EMOJI.codes[n] }));
+}
 
 function hideReason(repo) {
   const name = repo.name;
@@ -319,6 +328,9 @@ async function main() {
     const url = repo.html_url;
     const pagesUrl = repo.has_pages ? (pages?.html_url || `https://${OWNER.toLowerCase()}.github.io/${name}/`) : '';
     const home = featCfg.live || (repo.homepage && /^https?:\/\//.test(repo.homepage) ? repo.homepage : '') || pagesUrl || '';
+    const product = home
+      ? { url: home, kind: /soundcloud\.com/.test(home) ? 'music' : 'live', label: featCfg.productLabel || '' }
+      : { url, kind: 'repo', label: featCfg.productLabel || '' };
     const rels = (Array.isArray(releasesArr) ? releasesArr : []).filter((x) => !x.draft);
     const latest = rels.find((x) => !x.prerelease) || rels[0];
     const hours = buildHours(history.commits, SETTINGS.buildHours || {});
@@ -326,15 +338,17 @@ async function main() {
     const readmeText = (readme || '').replace(/```[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[#>*_`|\[\]()!-]/g, ' ');
     const p = {
       name: repo.name,
+      title: scrub(featCfg.title || ''),
       url,
       homepage: home,
       homepageSource: featCfg.live ? 'config' : repo.homepage ? 'repo homepage' : pagesUrl ? 'GitHub Pages' : '',
       pagesUrl,
       pagesStatus: repo.has_pages ? (pages?.status || 'enabled') : 'off',
-      qr: qrSvg(url),
-      homepageQr: home ? qrSvg(home) : '',
+      product,
+      productQr: qrSvg(product.url),
+      emoji: pickEmoji(featCfg.emoji, `${repo.name} ${repo.description || ''} ${(topics?.names || []).join(' ')} ${featCfg.tagline || ''}`),
       description: scrub(featCfg.tagline || '') || (scrub(repo.description || '').replace(/[\s,.;]*(?:commercial licensing|contact|email)?:?\s*\[email\]\.?/gi, '').trim()) || rd.summary.slice(0, 140),
-      summary: scrub(featCfg.summary || '') || rd.summary,
+      summary: scrub(featCfg.summary || ''),
       readmeFeatures: rd.features.filter((f) => !LOCALPATH.test(`${f.title} ${f.text}`)),
       topics: (topics?.names || []).slice(0, 8),
       languages,
@@ -371,9 +385,12 @@ async function main() {
   }
 
   const profileUrl = user.html_url;
+  const slug = (process.env.GITHUB_REPOSITORY || '').split('/');
+  const deckUrl = slug.length === 2 ? `https://${slug[0].toLowerCase()}.github.io/${slug[1]}/` : SETTINGS.deck.pagesUrl;
   const out = {
     generatedAt: new Date().toISOString(),
-    owner: { login: user.login, name: user.name || user.login, url: profileUrl, avatar: user.avatar_url, publicRepos: user.public_repos, qr: qrSvg(profileUrl) },
+    owner: { login: user.login, name: user.name || user.login, url: profileUrl, avatar: user.avatar_url, publicRepos: user.public_repos },
+    deck: { url: deckUrl, qr: qrSvg(deckUrl), homeUrl: SETTINGS.deck.homeUrl, homeLabel: SETTINGS.deck.homeLabel, homeQr: qrSvg(SETTINGS.deck.homeUrl), emoji: EMOJI.deck.filter((n) => EMOJI.codes[n]).map((n) => ({ name: n, code: EMOJI.codes[n] })), attribution: EMOJI.attribution },
     selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, hidden, buildHours: SETTINGS.buildHours, note: 'Pinned repos first, then most active public art, products, apps, fonts, collections and sites. Infrastructure and workflow/tooling are hidden (config/exclude.json + heuristics). The GitHub repo is the single source of truth.' },
     projects,
   };

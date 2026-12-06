@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Top Projects Showcase — click-through slideshow</title>
-<meta name="description" content="An interactive, click-through slideshow of the most active public GitHub projects. Built automatically from the GitHub API.">
+<title>Max’s latest projects</title>
+<meta name="description" content="Max’s latest projects, one per slide. Everything here updates on its own.">
 <meta name="theme-color" content="#070a14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a14'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%2300e0b0' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff5ca8'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/TrainStation-sub.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,13 +15,13 @@
 <div class="vignette" aria-hidden="true"></div>
 
 <header class="topbar">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><span>Top Projects</span><em id="owner-label"></em></div>
-  <div class="counter" id="counter" aria-live="polite"></div>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><span>Max’s Projects</span><em id="owner-label"></em></div>
+  <div class="center"><div class="counter" id="counter" aria-live="polite"></div><div class="themebar" id="themebar"></div></div>
   <nav class="tools" aria-label="Slideshow tools">
-    <button id="btn-grid" title="Overview (G)" aria-label="Overview">▦</button>
+    <button id="btn-grid" title="All projects (G)" aria-label="All projects">▦</button>
     <button id="btn-thumbs" title="Thumbnails (T)" aria-label="Toggle thumbnails">▤</button>
     <button id="btn-full" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
-    <button id="btn-help" title="Keyboard help (?)" aria-label="Help">?</button>
+    <button id="btn-help" title="How to move around (?)" aria-label="Help">?</button>
   </nav>
 </header>
 
@@ -34,17 +35,16 @@
   <div class="progress"><div class="bar" id="bar"></div><div class="dots" id="dots"></div></div>
 </footer>
 
-<section id="overview" class="overlay" hidden aria-label="Overview"><div class="overview-grid" id="overview-grid"></div></section>
+<section id="overview" class="overlay" hidden aria-label="All projects"><div class="overview-grid" id="overview-grid"></div></section>
 <section id="help" class="overlay" hidden aria-label="Help">
   <div class="helpcard">
-    <h2>Controls</h2>
+    <h2>How to move around</h2>
     <ul>
-      <li><kbd>←</kbd> <kbd>→</kbd> or swipe — previous / next slide</li>
-      <li>Click a slide (or <kbd>Space</kbd> / <kbd>Enter</kbd>): 1st click shows core items, 2nd shows the screens, 3rd goes to the next slide</li>
-      <li><kbd>↓</kbd> / <kbd>↑</kbd> — next / previous step · links, QR codes and players never count as clicks</li>
-      <li>Click a core item — spotlight it</li>
-      <li><kbd>G</kbd> overview · <kbd>T</kbd> thumbnails · <kbd>F</kbd> fullscreen · <kbd>Esc</kbd> close</li>
-      <li><kbd>Home</kbd> / <kbd>End</kbd> — first / last</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> or swipe — previous or next project</li>
+      <li>Click a slide (or press <kbd>Space</kbd> / <kbd>Enter</kbd>): first click shows the highlights, second shows screenshots, third goes to the next project</li>
+      <li><kbd>↓</kbd> / <kbd>↑</kbd> — next or previous step · links, QR codes and players never count as clicks</li>
+      <li><kbd>G</kbd> all projects · <kbd>T</kbd> thumbnails · <kbd>F</kbd> full screen · <kbd>Esc</kbd> close</li>
+      <li><kbd>Home</kbd> / <kbd>End</kbd> — first or last</li>
     </ul>
     <button id="help-close">Got it</button>
   </div>

@@ -17,6 +17,7 @@ const prev = existsSync(MANIFEST_URL) ? JSON.parse(await readFile(MANIFEST_URL, 
 const ONLY = (process.env.SHOTS_ONLY || '').split(',').filter(Boolean);
 const SKIP = new RegExp(SET.skipPathPattern, 'i');
 const THIRD = (SET.thirdPartyHosts || []).map((h) => h.toLowerCase());
+const BLOCK = new RegExp(SET.blockRequests || '$^', 'i');
 const OWNER = (DATA.owner && DATA.owner.login) || 'maximusmaximus';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -84,7 +85,7 @@ const INFO_FN = () => {
 };
 
 async function dismissBanners(page) {
-  const words = /^(accept( all)?|agree|i agree|allow( all)?|got it|ok(ay)?|continue|dismiss|close|no thanks)$/i;
+  const words = /^((i )?accept( all| cookies)?|agree|i agree|allow( all)?|got it|ok(ay)?|continue|dismiss|close|no thanks)$/i;
   for (const frame of [page.mainFrame()]) {
     const btns = await frame.$$('button, [role=button], a.button').catch(() => []);
     for (const b of btns.slice(0, 60)) {
@@ -104,6 +105,8 @@ async function toWebp(buf, width = SET.outputWidth) {
 
 async function shoot(ctx, url, { click, mobile, dismiss = [] } = {}) {
   const page = await ctx.newPage();
+  // Ads and trackers are never part of a screenshot.
+  await page.route('**/*', (route) => (BLOCK.test(route.request().url()) ? route.abort() : route.continue()));
   try {
     const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: SET.gotoTimeoutMs });
     if (resp && resp.status() >= 400) throw new Error(`HTTP ${resp.status()}`);

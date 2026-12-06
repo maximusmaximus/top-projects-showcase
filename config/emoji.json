@@ -1,0 +1,35 @@
+{
+  "note": "Xero Emoji by Max Infeld (CC BY 4.0), https://github.com/maximusmaximus/xeroemoji. Names map to files in that repo's png/ folder. scripts/emoji-assets.mjs downloads any file that is not in site/emoji yet.",
+  "source": "https://raw.githubusercontent.com/maximusmaximus/xeroemoji/main/png/",
+  "codes": {
+    "paint": "1f3a8", "pin": "1f4cd", "city": "1f306", "globe": "1f310", "link": "1f517", "house": "1f3e0",
+    "abc": "1f524", "caps": "1f520", "book": "1f4d6", "grin": "1f600", "joy": "1f602", "party-face": "1f973",
+    "cool": "1f60e", "star-eyes": "1f929", "thumbs-up": "1f44d", "artist": "1f9d1-200d-1f3a8",
+    "headphones": "1f3a7", "note": "1f3b5", "notes": "1f3b6", "mic": "1f3a4", "keys": "1f3b9", "speaker": "1f50a",
+    "crystal-ball": "1f52e", "sparkles": "2728", "flask": "1f9ea", "wand": "1fa84", "honey": "1f36f",
+    "herb": "1f33f", "moon": "1f319", "dice": "1f3b2", "trophy": "1f3c6", "gem": "1f48e", "slots": "1f3b0",
+    "coin": "1fa99", "teddy": "1f9f8", "balloon": "1f388", "ice": "1f9ca", "bubbles": "1fae7", "joker": "1f0cf",
+    "glow-star": "1f31f", "scroll": "1f4dc", "bath": "1f6c1", "bell": "1f514", "wave": "1f30a",
+    "clapper": "1f3ac", "movie-camera": "1f3a5", "tv": "1f4fa", "handshake": "1f91d", "party": "1f389",
+    "star": "2b50", "rocket": "1f680", "rainbow": "1f308", "bulb": "1f4a1", "fire": "1f525",
+    "green-heart": "1f49a", "bricks": "1f9f1", "phone": "1f4f1", "gamepad": "1f3ae", "guitar": "1f3b8",
+    "drum": "1f941", "search": "1f50d"
+  },
+  "rules": [
+    { "match": "spray|graffiti|voxel|\\bland\\b", "emoji": ["paint", "pin", "city", "sparkles"] },
+    { "match": "domain|deed|naming", "emoji": ["globe", "link", "house", "star"] },
+    { "match": "font|typeface|type foundry", "emoji": ["abc", "caps", "book", "sparkles"] },
+    { "match": "emoji", "emoji": ["grin", "party-face", "cool", "star-eyes"] },
+    { "match": "music|song|audio|\\bdj\\b|soundcloud", "emoji": ["headphones", "note", "notes", "mic"] },
+    { "match": "dice|casino|\\bbet", "emoji": ["dice", "trophy", "gem", "coin"] },
+    { "match": "tarot|card deck|\\bdeck", "emoji": ["joker", "crystal-ball", "glow-star", "scroll"] },
+    { "match": "bath|singing|bowl|soundscape", "emoji": ["bath", "bell", "wave", "bubbles"] },
+    { "match": "cauldron|magic|brew|conjure", "emoji": ["crystal-ball", "flask", "wand", "sparkles"] },
+    { "match": "fidget|toy|tilting", "emoji": ["teddy", "balloon", "bubbles", "rocket"] },
+    { "match": "club|event|communit|film|video|\\bav\\b", "emoji": ["clapper", "handshake", "party", "tv"] },
+    { "match": "artist|designer|portfolio|public site", "emoji": ["artist", "paint", "star", "rainbow"] }
+  ],
+  "default": ["star", "sparkles", "rocket", "rainbow"],
+  "deck": ["grin", "party-face", "star-eyes", "paint", "headphones", "dice", "rocket", "rainbow", "sparkles", "joker", "bath", "clapper", "globe", "abc", "bulb", "fire"],
+  "attribution": { "text": "Emoji: Xero Emoji by Max Infeld, CC BY 4.0", "url": "https://github.com/maximusmaximus/xeroemoji", "license": "https://creativecommons.org/licenses/by/4.0/" }
+}

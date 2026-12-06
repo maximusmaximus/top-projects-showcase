@@ -5,8 +5,9 @@ const read = (f) => { const u = new URL(`../site/data/${f}`, import.meta.url); r
 const data = read('projects.json');
 const shots = read('shots.json') || { projects: {} };
 const vr = read('voidride.json');
+const sums = read('summaries.json');
 // QR SVG markup is generated locally and is not text content; strip before scanning.
-const scan = JSON.stringify([data, shots, vr], (k, v) => (k === 'qr' || k === 'homepageQr' ? undefined : v));
+const scan = JSON.stringify([data, shots, vr, sums], (k, v) => (['qr', 'homepageQr', 'productQr', 'homeQr'].includes(k) ? undefined : v));
 const bad = [
   [/[\w.+-]+@[\w-]+\.[\w.-]+/, 'email address'],
   [/\b(gh[pousr]_|github_pat_|sk-[A-Za-z0-9]|xox[abprs]-|AKIA[0-9A-Z]{16}|AIza)/, 'token-looking string'],
@@ -48,5 +49,13 @@ for (const p of data.projects) {
     if (img && !REL.test(img) && !SC.test(img)) { console.error('privacy-check: unexpected featured image', img); fail = true; }
   }
 }
+// generated text: plain one-liners and the deck theme
+const wc = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+for (const p of data.projects) {
+  if (!p.oneLiner || wc(p.oneLiner) > 14) { console.error('privacy-check: missing or long one-liner for', p.name); fail = true; }
+  if (!p.product || !/^https:\/\//.test(p.product.url)) { console.error('privacy-check: missing product link for', p.name); fail = true; }
+  for (const e of p.emoji || []) if (!/^[0-9a-f]{4,6}(-[0-9a-f]{4,6})*$/.test(e.code)) { console.error('privacy-check: odd emoji code', e.code); fail = true; }
+}
+if (!data.theme || wc(data.theme) > 16) { console.error('privacy-check: missing or long theme'); fail = true; }
 if (fail) process.exit(1);
 console.log(`privacy-check: OK (${data.projects.length} projects)`);

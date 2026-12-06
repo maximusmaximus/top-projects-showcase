@@ -87,3 +87,81 @@ export function composeFeatures(p, override = {}, siteInfo = null) {
   }
   return out.slice(0, 8);
 }
+
+/* ---------- plain-language one-liners and deck theme ---------- */
+export const BUZZ = /\b(platform|solution|leverag\w*|seamless\w*|powerful|innovative|innovation|cutting[- ]edge|state[- ]of[- ]the[- ]art|next[- ]gen\w*|revolutionary|robust|ecosystem|synerg\w*|empower\w*|unlock\w*|world[- ]class|game[- ]chang\w*|ai[- ]powered|end[- ]to[- ]end|scalable|enterprise|disrupt\w*|paradigm|holistic|streamlin\w*|best[- ]in[- ]class|blockchain|web3|nft|protocol|framework|toolkit|engine)\b/i;
+const TECHY = /\b(svg|png|api|cli|sdk|python|javascript|typescript|unicode|json|crypto|poa|xp|llm|mcp|hermes|venice|agent-first|npm|rust|voxel|ar|tui|pdf|html|css|ed25519|slider|governance|token)\b/i;
+const STOP_END = new Set(['for', 'and', 'to', 'of', 'with', 'the', 'a', 'an', 'in', 'on', 'by', 'from', 'that', 'as', 'or', 'is', 'are', 'your', 'its', 'their', 'at']);
+const wordsOf = (s) => String(s).trim().split(/\s+/).filter(Boolean);
+
+function cleanText(s) {
+  return String(s || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[`*_>#|]/g, ' ')
+    .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Check a candidate label. Returns '' when fine, otherwise the reason. */
+export function checkLine(line, sources = '', maxWords = 10) {
+  const l = String(line || '').trim();
+  if (!l) return 'empty';
+  if (/\n/.test(l)) return 'multi-line';
+  const n = wordsOf(l).length;
+  if (n < 2) return 'too short';
+  if (n > maxWords) return 'too long';
+  if (BUZZ.test(l)) return 'buzzword';
+  if (/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/u.test(l)) return 'emoji';
+  if (/github|repo(sitory)?\b|readme|commit/i.test(l)) return 'jargon';
+  if (/[@<>{}]|https?:|\bwww\./.test(l)) return 'markup';
+  const digits = l.match(/\d[\d,.]*/g) || [];
+  for (const d of digits) if (!String(sources).includes(d)) return 'invented number';
+  return '';
+}
+
+export function heuristicLine({ name = '', description = '', siteDescription = '', readmeIntro = '' }, maxWords = 8) {
+  const nm = String(name).toLowerCase().replace(/[-_]+/g, ' ');
+  const cands = [siteDescription, description, readmeIntro].map(cleanText).filter(Boolean);
+  for (const c of cands) {
+    let t = c;
+    // drop a leading "Name — " / "Name: " label
+    t = t.replace(/^[^—–:|]{1,32}\s[—–]\s/, (m) => (m.toLowerCase().replace(/[^a-z0-9 ]/g, '').includes(nm.split(' ')[0]) ? '' : m));
+    const segs = t.split(/\s[—–-]\s|[.;!?:]\s|[.;!?:]$/).map((x) => x.trim()).filter((x) => wordsOf(x).length >= 3);
+    const plain = segs.filter((x) => !BUZZ.test(x) && !TECHY.test(x) && !/^(\d|by |copyright|no |not |only |free )/i.test(x));
+    const ordered = [...plain, ...segs.filter((x) => !BUZZ.test(x)), ...segs];
+    const seg = ordered[0];
+    if (!seg) continue;
+    const full = wordsOf(seg);
+    let w = full.slice(0, maxWords);
+    if (full.length > maxWords) {
+      const at = w.map((x) => /,$/.test(x)).lastIndexOf(true);
+      if (at >= 2) w = w.slice(0, at + 1);
+    }
+    while (w.length > 2 && STOP_END.has(w[w.length - 1].toLowerCase().replace(/[^a-z]/g, ''))) w.pop();
+    let out = w.join(' ').replace(/[,;:\-–—]+$/, '');
+    out = out.charAt(0).toUpperCase() + out.slice(1);
+    if (checkLine(out, c, 12) === '' || checkLine(out, c, 12) === 'buzzword') return out;
+  }
+  return `A project by Max`;
+}
+
+const THEMES = [
+  ['art', /\b(art|paint\w*|graffiti|draw\w*|picture|artwork|design\w*)\b/i],
+  ['type', /\b(font\w*|emoji|typeface\w*|letters?)\b/i],
+  ['music', /\b(music|song\w*|sound\w*|singing|audio|listen\w*|bowls?)\b/i],
+  ['games', /\b(game|dice|toys?|play\w*|cauldron|tarot|fidget|stir\w*)\b/i],
+  ['the web', /\b(names?|domains?|web|site|page)\b/i],
+  ['people', /\b(club|friends|together|members?|community|share\w*)\b/i],
+];
+export function heuristicTheme(lines) {
+  const score = THEMES.map(([label, re]) => [label, lines.filter((l) => re.test(l)).length]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const labels = score.slice(0, 4).map(([l]) => l);
+  if (!labels.length) return 'Things Max has made';
+  const list = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}` : labels[0];
+  return `Creative projects about ${list}`;
+}

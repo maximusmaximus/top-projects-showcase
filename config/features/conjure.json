@@ -12,20 +12,27 @@
   ],
   "coreItems": [
     {
-      "title": "One shared cauldron",
-      "text": "Friends drop ingredients into one pot, stir it with a sensor or a finger, capture the brew, and replay it from a link."
+      "title": "One cauldron, many friends",
+      "text": "Friends drop ingredients into one pot and stir it together."
     },
     {
       "title": "Eight ingredients",
-      "text": "Ember, Moss, Moon, Salt, Honey, Frost, Ink and Spark: each colors the brew, drops a charm, and plays a tone."
+      "text": "Ember, Moss, Moon, Salt, Honey, Frost, Ink and Spark each add color, charms and a sound."
     },
     {
-      "title": "Capture and share",
-      "text": "Capture saves a still, a 6 second loop, and a recipe; Share copies a replay link and Remix keeps the lineage."
+      "title": "Keep and share a brew",
+      "text": "Save a still, a short loop and the recipe, then send a link to replay or remix it."
     },
     {
-      "title": "Gather up to 12 players",
-      "text": "A four-character code opens a room for up to 12 players while others watch; guests opt in to each capture."
+      "title": "Rooms for up to 12",
+      "text": "Share a short code to play together while others watch."
+    },
+    {
+      "title": "Your privacy",
+      "text": "Mic, camera and motion only switch on after you tap them, and raw audio and video stay on your device."
     }
-  ]
+  ],
+  "oneLiner": "Stir one shared cauldron with friends",
+  "replaceCoreItems": true,
+  "title": "Conjure"
 }

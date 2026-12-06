@@ -1,8 +1,11 @@
+@font-face{font-family:"Train Station";src:url(fonts/TrainStation-sub.woff2) format("woff2");unicode-range:U+0020-002A,U+002C-007E,U+00A0-00FF,U+2013-2026;font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Modernism Bold";src:url(fonts/Modernism-Bold-sub.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
 :root{
   --bg:#070a14; --ink:#eef2ff; --mute:#9aa6c8; --line:rgba(255,255,255,.12);
   --h:165; --a:hsl(var(--h) 90% 60%); --b:hsl(calc(var(--h) + 150) 90% 66%);
   --glass:rgba(14,19,38,.62); --r:22px;
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display:"Train Station", "Arial Black", system-ui, sans-serif; --label:"Modernism Bold", "Train Station", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 *{box-sizing:border-box}
@@ -319,3 +322,56 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:2px
 .qrcard.compact p{font-size:.72rem}
 .items{grid-auto-rows:max-content}
 .core .items{flex:1 1 auto}
+
+/* ---------- Max's own fonts for headers (body text stays on the system font) ---------- */
+h1.name,.hours-num b,.feat-hero b,.feat-name,.stat b,.coretitle h2,.item h4,.endlist b,.mini span,.theme-k{font-family:var(--display);font-weight:400;letter-spacing:.005em}
+h1.name{font-weight:400;letter-spacing:.01em;line-height:1.12;overflow-wrap:break-word;font-size:clamp(1.9rem,4.2vw,3.5rem)}
+.hero h1.name{font-size:clamp(2.4rem,6vw,5rem)}
+.slide.project h1.name{font-size:clamp(1.9rem,4vw,3.4rem)}
+.kicker,.counter,.card h3,.ghead h3,.coretitle small,.theme-k{font-family:var(--label);word-spacing:.32em}
+.kicker{letter-spacing:.1em}
+.card h3{letter-spacing:.12em}
+.stat b,.hours-num b,.feat-hero b{letter-spacing:.02em}
+.feat-name{font-size:1.5rem}
+.item h4{font-size:1.02rem;line-height:1.2}
+
+/* ---------- Xero Emoji as decoration ---------- */
+.emo{display:inline-block;vertical-align:middle;object-fit:contain;flex:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:var(--r)}
+.deco span{position:absolute;width:var(--s);height:var(--s);opacity:.16;transform:rotate(var(--r));animation:bob var(--d) ease-in-out infinite}
+.deco .emo{width:100%;height:100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-16px) rotate(calc(var(--r) * -1))}}
+.slide>.col{z-index:1}
+.titlerow{display:flex;align-items:center;gap:14px;min-width:0}
+.titlerow .mascot{width:clamp(44px,6vw,72px);height:clamp(44px,6vw,72px);animation:bounce 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+.oneliner{margin:-2px 0 0;font-size:clamp(1.05rem,1.7vw,1.45rem);font-weight:700;color:#fff;line-height:1.3;max-width:34ch;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.oneliner::before{content:"";display:block;width:56px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));margin-bottom:8px}
+.item .bullet{width:24px;height:24px;margin-bottom:4px;display:block}
+.endlist .bullet{margin-right:10px}
+.endlist a{align-items:center}
+.endlist b{flex:1;font-size:1rem}
+.mini{align-items:flex-start}
+.mini .mini-emo{position:absolute;right:8px;top:8px;width:42%;height:auto;aspect-ratio:1;z-index:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));transition:transform .3s}
+.mini:hover .mini-emo{transform:scale(1.15) rotate(8deg)}
+.thumb .thumb-emo{position:absolute;right:3px;top:3px;width:22px;height:22px;z-index:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.ov .ov-emo{position:absolute;right:12px;top:12px;width:56px;height:56px;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.frame.noshot .bigemo{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);animation:bounce 3.2s ease-in-out infinite}
+.credit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+.credit a{color:var(--mute)}
+
+/* deck theme */
+.theme{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:clamp(1rem,1.5vw,1.25rem);font-weight:700;color:#fff;max-width:46ch}
+.theme-k{font-family:var(--label);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--a);border:1px solid color-mix(in srgb,var(--a) 55%,transparent);border-radius:99px;padding:3px 10px;background:color-mix(in srgb,var(--a) 12%,transparent)}
+.center{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:46vw}
+.themebar{display:flex;align-items:center;gap:6px;font-size:.72rem;color:#cfd8f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.themebar:empty{display:none}
+.themebar span{overflow:hidden;text-overflow:ellipsis}
+.themebar .emo{width:16px;height:16px}
+
+/* emoji confetti on slide change */
+.burst{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.burst .fly{position:absolute;bottom:-70px;width:var(--sz);height:var(--sz);opacity:0;animation:fly 1.45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1)}}
+@media (max-width:900px){.center{display:none}.deco span{opacity:.1}.titlerow .mascot{width:44px;height:44px}}
+@media (prefers-reduced-motion:reduce){.deco span,.titlerow .mascot,.frame.noshot .bigemo{animation:none}.burst{display:none}}

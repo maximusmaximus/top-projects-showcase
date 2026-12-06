@@ -9,5 +9,36 @@
       "title": "About",
       "path": "/about"
     }
-  ]
+  ],
+  "oneLiner": "Make your own tarot deck",
+  "coreItems": [
+    {
+      "title": "Full 78-card decks",
+      "text": "22 big cards and 56 small ones, no repeats."
+    },
+    {
+      "title": "Your own symbols",
+      "text": "Use your own images, or let AI draw a matching set."
+    },
+    {
+      "title": "Meanings written for you",
+      "text": "Card names, descriptions, and upright and reversed meanings."
+    },
+    {
+      "title": "Review and redo",
+      "text": "Pick cards you don't like and redo the words, the art, or both."
+    },
+    {
+      "title": "Proof sheets to print",
+      "text": "Multi-page PDFs for checking every card."
+    }
+  ],
+  "replaceCoreItems": true,
+  "emoji": [
+    "joker",
+    "crystal-ball",
+    "glow-star",
+    "scroll"
+  ],
+  "title": "NTCDG"
 }

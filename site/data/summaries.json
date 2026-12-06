@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-06T22:51:25.539Z",
+  "projects": {
+    "graffiland": {
+      "hash": "7aef63e1c57fcc63",
+      "line": "Paint graffiti on real-world places in 3D",
+      "source": "override"
+    },
+    "poa-domains": {
+      "hash": "b3b6ed165eb2a3b5",
+      "line": "Claim and trade short names and emoji names",
+      "source": "override"
+    },
+    "xerographer-fonts": {
+      "hash": "8b09ed80c95235f6",
+      "line": "Over a thousand fonts drawn by Max",
+      "source": "override"
+    },
+    "xeroemoji": {
+      "hash": "c749acbf3c40ebcf",
+      "line": "A full emoji set in Max's drawing style",
+      "source": "override"
+    },
+    "max-infeld": {
+      "hash": "1c79d3cbf606a151",
+      "line": "Max's home page: art, fonts and software",
+      "source": "override"
+    },
+    "Mcmusic": {
+      "hash": "93dc43cc9f35cf13",
+      "line": "Make music by chatting with an AI",
+      "source": "override"
+    },
+    "conjure": {
+      "hash": "88db3b1a952ab108",
+      "line": "Stir one shared cauldron with friends",
+      "source": "override"
+    },
+    "poa-dice": {
+      "hash": "a7e62f572021a8ed",
+      "line": "A dice game you can check is fair",
+      "source": "override"
+    },
+    "fallroom": {
+      "hash": "96febd9a68490edc",
+      "line": "A tilting room of falling toys",
+      "source": "override"
+    },
+    "ntcdg": {
+      "hash": "859d41a8d2412203",
+      "line": "Make your own tarot deck",
+      "source": "override"
+    },
+    "lumen-bath": {
+      "hash": "eb19ebb2a709ef76",
+      "line": "Walk around a room of singing bowls",
+      "source": "override"
+    },
+    "AVCLUB": {
+      "hash": "b47623869a47fc00",
+      "line": "A club for sharing ideas and building together",
+      "source": "override"
+    }
+  },
+  "theme": {
+    "hash": "c7226bdd68d250a8",
+    "text": "Creative projects about art, type, games and music",
+    "source": "heuristic"
+  }
+}
