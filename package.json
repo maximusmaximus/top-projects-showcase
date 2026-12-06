@@ -5,9 +5,17 @@
   "description": "Interactive click-through slideshow of pinned and most-active public GitHub repos, built from the GitHub API.",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-data.mjs && node scripts/privacy-check.mjs",
+    "stats": "node scripts/soundcloud-stats.mjs",
+    "data": "node scripts/build-data.mjs",
+    "shots": "node scripts/capture-screenshots.mjs",
+    "merge": "node scripts/merge-site.mjs",
     "check": "node scripts/privacy-check.mjs",
+    "build": "node scripts/soundcloud-stats.mjs; node scripts/build-data.mjs && node scripts/capture-screenshots.mjs && node scripts/merge-site.mjs && node scripts/privacy-check.mjs",
     "serve": "python3 -m http.server 8080 -d site"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "sharp": "^0.35.6"
+  }
 }

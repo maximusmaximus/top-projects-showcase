@@ -1,0 +1,61 @@
+{
+  "description": "Build settings for the showcase. buildHours estimates hours spent from commit history: each author's commits are grouped into sessions (gap <= gapMinutes), session spans are summed, and sessionAllowanceMinutes is added per session for work before its first commit. Bot authors are ignored.",
+  "buildHours": {
+    "gapMinutes": 120,
+    "sessionAllowanceMinutes": 30,
+    "maxCommitPages": 60,
+    "ignoreAuthors": [
+      "github-actions[bot]",
+      "dependabot[bot]",
+      "renovate[bot]"
+    ]
+  },
+  "screenshots": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    },
+    "maxViews": 4,
+    "gotoTimeoutMs": 30000,
+    "idleTimeoutMs": 10000,
+    "settleMs": 2500,
+    "projectBudgetMs": 150000,
+    "skipPathPattern": "(login|signin|sign-in|signup|sign-up|auth|account|admin|wallet|logout|settings|profile|checkout|cart|dashboard|oauth|\\.(pdf|zip|json|txt|xml)$)",
+    "webpQuality": 76,
+    "outputWidth": 1280,
+    "readmeImageMax": 3,
+    "thirdPartyHosts": [
+      "venice.ai",
+      "minepoa.com",
+      "robinhood.com",
+      "gss-lang.dev",
+      "emojipedia.org",
+      "zenodo.org",
+      "archive.org",
+      "npmjs.com",
+      "pypi.org",
+      "steemit.com",
+      "nousresearch.com",
+      "shields.io",
+      "github.com",
+      "githubusercontent.com",
+      "dafont.com",
+      "google.com",
+      "x.com",
+      "twitter.com",
+      "soundcloud.com",
+      "youtube.com",
+      "discord.gg",
+      "telegram.org",
+      "t.me",
+      "doi.org",
+      "creativecommons.org",
+      "wikipedia.org"
+    ],
+    "maxBlurredText": 40
+  }
+}

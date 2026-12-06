@@ -1,5 +1,5 @@
 {
-  "description": "The slideshow always hides infrastructure and workflow/tooling projects, then backfills with the next most active public art, products, apps, fonts, collections and sites. Explicit exclude names always win. Heuristics (name tokens and description/topic phrases) catch similar future repos. The include list can rescue a repo that a heuristic would otherwise hide; it cannot override an explicit exclude.",
+  "description": "The slideshow always hides infrastructure and workflow/tooling projects, then backfills with the next most active public art, products, apps, fonts, collections and sites. Explicit exclude names always win. Heuristics (name tokens and description/topic phrases) catch similar future repos. The include list can rescue a repo that a heuristic would otherwise hide; it cannot override an explicit exclude. The always list is added to the deck even when it is not among the most active repos (it still has to be public, non-fork and non-archived).",
   "exclude": [
     "hermes-fleet-controller",
     "poa-compat-watch",
@@ -27,7 +27,8 @@
     "consulting-site-best-practices"
   ],
   "include": [
-    "poa-logo-bezel-hex"
+    "poa-logo-bezel-hex",
+    "lumen-bath"
   ],
   "nameTokens": [
     "infra",
@@ -80,5 +81,8 @@
     "operator console",
     "quota-window",
     "consume .* quota"
+  ],
+  "always": [
+    "lumen-bath"
   ]
 }

@@ -1,0 +1,504 @@
+{
+  "generatedAt": "2026-12-06T22:00:44.972Z",
+  "projects": {
+    "graffiland": {
+      "source": "live",
+      "sourceUrl": "https://spray.land/",
+      "capturedAt": "2026-12-06T21:51:08.498Z",
+      "views": [
+        {
+          "title": "3D explorer",
+          "url": "https://spray.land/",
+          "image": "shots/graffiland/3d-explorer-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "3D explorer (mobile)",
+          "url": "https://spray.land/",
+          "image": "shots/graffiland/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "SPRAY.LAND — Make 3D Art in the Real World",
+        "description": "SPRAY.LAND — make art in 3D in the real world. Make your own land, paint in person IRL, and invite others or AI agents to develop the land.",
+        "sections": []
+      }
+    },
+    "xerographer-fonts": {
+      "source": "live",
+      "sourceUrl": "https://fonts.grok.me",
+      "capturedAt": "2026-12-06T21:51:59.001Z",
+      "views": [
+        {
+          "title": "Catalog",
+          "url": "https://fonts.grok.me/",
+          "image": "shots/xerographer-fonts/catalog-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "A face: Funsized",
+          "url": "https://fonts.grok.me/font/funsized",
+          "image": "shots/xerographer-fonts/a-face-funsized-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "The Specimen Ledger",
+          "url": "https://fonts.grok.me/book",
+          "image": "shots/xerographer-fonts/the-specimen-ledger-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Agentic licensing",
+          "url": "https://fonts.grok.me/agents",
+          "image": "shots/xerographer-fonts/agentic-licensing-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        },
+        {
+          "title": "Catalog (mobile)",
+          "url": "https://fonts.grok.me/",
+          "image": "shots/xerographer-fonts/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "Xerographer Fonts",
+        "description": "Explore 1,376 Xerographer Fonts, test custom text, and license unlimited commercial use via x402.",
+        "sections": [
+          {
+            "heading": "45.6 million downloads.",
+            "text": "1,376 original typefaces. Type a line — every face on screen will set it."
+          }
+        ]
+      }
+    },
+    "xeroemoji": {
+      "source": "live",
+      "sourceUrl": "https://maximusmaximus.github.io/xeroemoji/",
+      "capturedAt": "2026-12-06T21:52:20.049Z",
+      "views": [
+        {
+          "title": "Home",
+          "url": "https://maximusmaximus.github.io/xeroemoji/",
+          "image": "shots/xeroemoji/home-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        },
+        {
+          "title": "Gallery",
+          "url": "https://maximusmaximus.github.io/xeroemoji/demos/",
+          "image": "shots/xeroemoji/gallery-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Skin tones",
+          "url": "https://maximusmaximus.github.io/xeroemoji/demos/skin-tones.html",
+          "image": "shots/xeroemoji/skin-tones-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Chat demo",
+          "url": "https://maximusmaximus.github.io/xeroemoji/demos/chat.html",
+          "image": "shots/xeroemoji/chat-demo-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Home (mobile)",
+          "url": "https://maximusmaximus.github.io/xeroemoji/",
+          "image": "shots/xeroemoji/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": true
+        }
+      ],
+      "siteInfo": {
+        "title": "Xero Emoji - 3,963 emoji in the Xerographer style",
+        "description": "Xero Emoji: all 3,963 emoji of Unicode Emoji 18.0 as SVG and 512px PNG, in the Xerographer house style. By Max Infeld, started in 2016.",
+        "sections": [
+          {
+            "heading": "Xero Emoji",
+            "text": "A complete emoji set in the Xerographer house style: every one of the 3,963 fully-qualified emoji of Unicode Emoji 18.0, each as an SVG and a 512×512 PNG, with all skin tones and ZWJ sequences. Started in 2016 by Max Inf"
+          },
+          {
+            "heading": "Example posters",
+            "text": "Day City → Full vector SVG Carnival → Full vector SVG Harbour → Full vector SVG"
+          }
+        ]
+      }
+    },
+    "max-infeld": {
+      "source": "live",
+      "sourceUrl": "https://maxi.grok.me/",
+      "capturedAt": "2026-12-06T21:52:44.670Z",
+      "views": [
+        {
+          "title": "Home",
+          "url": "https://maxi.grok.me/",
+          "image": "shots/max-infeld/home-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Artist",
+          "url": "https://maxi.grok.me/artist",
+          "image": "shots/max-infeld/artist-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Designer",
+          "url": "https://maxi.grok.me/designer",
+          "image": "shots/max-infeld/designer-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Engineer",
+          "url": "https://maxi.grok.me/engineer",
+          "image": "shots/max-infeld/engineer-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Home (mobile)",
+          "url": "https://maxi.grok.me/",
+          "image": "shots/max-infeld/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "Max Infeld",
+        "description": "Max Infeld — artist, designer, and engineer. Social practice, Xerographer Fonts, Curio Cards, and live work from San Francisco.",
+        "sections": [
+          {
+            "heading": "MAX INFELD",
+            "text": "SAN FRANCISCO · CHICO · PUBLIC PRACTICE"
+          },
+          {
+            "heading": "SUNLIT CITYSCAPE WITH ART DECO TOWER AND MODERN ARCHITECTURE",
+            "text": "1/22 2016-10-09 · 1.5k views Shuffle Flickr"
+          },
+          {
+            "heading": "ARTIST",
+            "text": "Social practice, public ledgers, and the first art NFTs on Ethereum."
+          },
+          {
+            "heading": "DESIGNER",
+            "text": "Xerographer Fonts — type that has already lived on millions of screens."
+          },
+          {
+            "heading": "ENGINEER",
+            "text": "Software, DAOs, games, and the infrastructure that lets communities move."
+          },
+          {
+            "heading": "PROOF OF AGENT",
+            "text": "Tools and apps for Proof of Agent (minepoa.com)."
+          },
+          {
+            "heading": "TYPE FOR EVERYONE",
+            "text": "1,376 original typefaces. 100M+ downloads. Download on DaFont. Contact for commercial use licensing."
+          },
+          {
+            "heading": "XEROGRAPHER FONTS",
+            "text": "Explore 1,376 faces, test custom text, and license unlimited commercial use via x402."
+          }
+        ]
+      }
+    },
+    "Mcmusic": {
+      "source": "github",
+      "sourceUrl": "https://github.com/maximusmaximus/Mcmusic",
+      "capturedAt": "2026-12-06T21:52:50.473Z",
+      "views": [
+        {
+          "title": "Repository",
+          "url": "https://github.com/maximusmaximus/Mcmusic",
+          "image": "shots/Mcmusic/github-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        }
+      ],
+      "siteInfo": null
+    },
+    "conjure": {
+      "source": "live",
+      "sourceUrl": "https://conjure.grok.me/",
+      "capturedAt": "2026-12-06T21:53:45.610Z",
+      "views": [
+        {
+          "title": "Cauldron",
+          "url": "https://conjure.grok.me/",
+          "image": "shots/conjure/cauldron-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Credits",
+          "url": "https://conjure.grok.me/credits",
+          "image": "shots/conjure/credits-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Cauldron (mobile)",
+          "url": "https://conjure.grok.me/",
+          "image": "shots/conjure/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "Conjure",
+        "description": "A shared cauldron. Drop an ingredient. Capture the brew.",
+        "sections": []
+      }
+    },
+    "poa-dice": {
+      "source": "live",
+      "sourceUrl": "https://poadice.grok.me/",
+      "capturedAt": "2026-12-06T22:01:04.697Z",
+      "views": [
+        {
+          "title": "Dice table",
+          "url": "https://poadice.grok.me/",
+          "image": "shots/poa-dice/dice-table-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        },
+        {
+          "title": "Dice table (mobile)",
+          "url": "https://poadice.grok.me/",
+          "image": "shots/poa-dice/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": true
+        }
+      ],
+      "siteInfo": {
+        "title": "POA Dice",
+        "description": "Governance-token utility only. Provably fair POA dice and vault accounting. No monetary value is exchanged.",
+        "sections": [
+          {
+            "heading": "Build a roll",
+            "text": "Pick a target, wager and number of rolls. Copy the prompt and paste it into your agent's chat; it calls this site's MCP server to sign the rolls. Results appear here live."
+          },
+          {
+            "heading": "🏦 Shared Bankroll Vault (Be The House)",
+            "text": "Anyone (human or AI agent) can add POA to the bank, own a proportional share of the bank, and earn house-edge yield + conviction boosts."
+          },
+          {
+            "heading": "🤖 MCP Server & CLI",
+            "text": "Connect Claude Code, Cursor, Google Antigravity, OpenClaw, or Grok Bot to play, stake in the bankroll, verify rolls, and chat in real time."
+          },
+          {
+            "heading": "1. Agreement",
+            "text": "These terms are the only conditions on which the POA Dice website (the “Site”) is offered. By selecting “I agree,” or by using the Site after these terms are presented, you enter a binding agreement and you sign it elect"
+          },
+          {
+            "heading": "2. What the Site is",
+            "text": "The Site is software for a governance-token utility: a dice slider, a provable-outcome check, in-protocol vault accounting, chat, and the command-line and agent helpers published for that same utility. It is not a casino"
+          },
+          {
+            "heading": "3. Governance token only. No monetary value is exchanged.",
+            "text": "“POA,” as used on this Site, means a governance token and nothing else. Units of POA that the interface shows, quotes, commits, reserves, stakes, or returns are accounting units inside this utility. They are not money, n"
+          },
+          {
+            "heading": "4. Use this utility only",
+            "text": "Your only permission is to use this utility for governance-token accounting, on the Site and through the helpers the Site itself publishes for that same utility. You may not use the Site for commerce, wages, prizes of va"
+          },
+          {
+            "heading": "5. Words on the screen are not money",
+            "text": "Labels in the interface are names for governance-token accounting inside this utility. “Wager,” “bet,” “roll,” “win,” “loss,” “payout,” “profit,” “bankroll,” “liquidity,” “stake,” “withdraw,” “fee,” and “reserve” do not "
+          }
+        ]
+      }
+    },
+    "fallroom": {
+      "source": "live",
+      "sourceUrl": "https://fall.spray.land/",
+      "capturedAt": "2026-12-06T21:54:11.486Z",
+      "views": [
+        {
+          "title": "The room",
+          "url": "https://fall.spray.land/",
+          "image": "shots/fallroom/the-room-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "The room (mobile)",
+          "url": "https://fall.spray.land/",
+          "image": "shots/fallroom/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "Fallroom",
+        "description": "A tilting plaster room. Objects fall, pile, and slide.",
+        "sections": []
+      }
+    },
+    "ntcdg": {
+      "source": "live",
+      "sourceUrl": "https://decks.grok.me/",
+      "capturedAt": "2026-12-06T21:54:33.106Z",
+      "views": [
+        {
+          "title": "Home",
+          "url": "https://decks.grok.me/",
+          "image": "shots/ntcdg/home-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "About",
+          "url": "https://decks.grok.me/about",
+          "image": "shots/ntcdg/about-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Home (mobile)",
+          "url": "https://decks.grok.me/",
+          "image": "shots/ntcdg/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "NTCDG — Novel Tarot Card Deck Generator",
+        "description": "Create a one-of-a-kind tarot deck, made to be given away — each card is for one person alone.",
+        "sections": [
+          {
+            "heading": "Make a tarot deck that exists nowhere else — and give it away.",
+            "text": "NTCDG helps artists create a complete, one-of-a-kind tarot deck: original art for every card, a written meaning for each one, and print-ready sheets with a QR code on every back."
+          },
+          {
+            "heading": "How it works",
+            "text": "1 · Dream it Describe a vibe and theme. Choose a full 78-card deck, the 22 Major Arcana, or a custom size. 2 · Bring your symbols Upload your own drawings of traditional symbols. The rest of the deck is generated in your"
+          },
+          {
+            "heading": "1 · Dream it",
+            "text": "Describe a vibe and theme. Choose a full 78-card deck, the 22 Major Arcana, or a custom size."
+          },
+          {
+            "heading": "2 · Bring your symbols",
+            "text": "Upload your own drawings of traditional symbols. The rest of the deck is generated in your style."
+          },
+          {
+            "heading": "3 · Watch it appear",
+            "text": "See every prompt, every meaning and every image as it is created — nothing is hidden."
+          },
+          {
+            "heading": "4 · Print & give",
+            "text": "Duplex-registered sheets with a personal QR on each back. Cut, shuffle, and hand each card to its person."
+          },
+          {
+            "heading": "Scanned a card?",
+            "text": "The QR code on the back of your card opens its own page: the card's image and everything it represents, from its symbols to its upright and reversed meanings. Swipe to wander through the rest of the deck, or scan another"
+          }
+        ]
+      }
+    },
+    "lumen-bath": {
+      "source": "live",
+      "sourceUrl": "https://bath.grok.me/",
+      "capturedAt": "2026-12-06T21:55:33.582Z",
+      "views": [
+        {
+          "title": "Studio",
+          "url": "https://bath.grok.me/",
+          "image": "shots/lumen-bath/studio-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Fan Created library",
+          "url": "https://bath.grok.me/",
+          "image": "shots/lumen-bath/fan-created-library-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Presets",
+          "url": "https://bath.grok.me/",
+          "image": "shots/lumen-bath/presets-desktop.webp",
+          "device": "desktop",
+          "blurred": false
+        },
+        {
+          "title": "Studio (mobile)",
+          "url": "https://bath.grok.me/",
+          "image": "shots/lumen-bath/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "Lumen Bath",
+        "description": "A crystal singing-bowl sound bath you can place, share, and remix. Daily baths follow what people play most.",
+        "sections": [
+          {
+            "heading": "Lumen Bath",
+            "text": "Play Record Volume Cast New Sign in"
+          }
+        ]
+      }
+    },
+    "poa-domains": {
+      "source": "live",
+      "sourceUrl": "https://poadomains.link",
+      "capturedAt": "2026-12-06T21:51:33.278Z",
+      "views": [
+        {
+          "title": "Explorer",
+          "url": "https://poadomains.link/",
+          "image": "shots/poa-domains/explorer-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        },
+        {
+          "title": "Domain profile: maxi",
+          "url": "https://poadomains.link/d/maxi",
+          "image": "shots/poa-domains/domain-profile-maxi-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        },
+        {
+          "title": "Domain profile: sanfrancisco",
+          "url": "https://poadomains.link/d/sanfrancisco",
+          "image": "shots/poa-domains/domain-profile-sanfrancisco-desktop.webp",
+          "device": "desktop",
+          "blurred": true
+        },
+        {
+          "title": "Explorer (mobile)",
+          "url": "https://poadomains.link/",
+          "image": "shots/poa-domains/landing-mobile.webp",
+          "device": "mobile",
+          "blurred": true
+        }
+      ],
+      "siteInfo": {
+        "title": "PoA domains",
+        "description": "Register, trade, and auction permanent domains, Unicode emoji names, and subdomains in POA. 11,509 active names on poadomains.link.",
+        "sections": [
+          {
+            "heading": "Find a name",
+            "text": "BAGHOLDER 🌙🚀 🫢 🍕🚀 🫥 PAPERHANDS 😶‍🌫️ NOCOINER 🔥🚀 VAPORWARE 🌊🚀 😮‍💨 🐙🚀 🫨 UNBANKED 🙂‍↔️ JELLY 🦊🚀 LIQUIDATED 🍀🚀 🙂‍↕️ 💎🚀 🫩 KITE 😵‍💫 FLIPPENING ⚡🚀 DIAMONDHANDS 🎈🚀 🫤 🌵🚀 💝 PLEB 💗 PAMP 🍩🚀"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 9 * * *"   # refresh data daily
+    - cron: "17 9 * * *"   # daily refresh (09:17 UTC)
   workflow_dispatch:
 
 permissions:
@@ -19,18 +19,70 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Last good screenshots + VOIDRIDE snapshot from earlier runs (the committed copies are the floor).
+      - name: Restore last good captures
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            site/shots
+            site/data/shots.json
+            site/data/voidride.json
+          key: captures-${{ github.run_id }}
+          restore-keys: captures-
+
+      - name: VOIDRIDE SoundCloud stats (public counts, keeps last good snapshot on failure)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/soundcloud-stats.mjs
+
       - name: Regenerate data from the public GitHub API
         continue-on-error: true   # falls back to the committed site/data/projects.json
+        timeout-minutes: 10
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # built-in token only
         run: node scripts/build-data.mjs
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        continue-on-error: true
+        timeout-minutes: 8
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture real screenshots (per-site budgets; failures keep the previous screenshots)
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node scripts/capture-screenshots.mjs
+
+      - name: Merge screenshots + live-site features into the deck data
+        continue-on-error: true
+        run: node scripts/merge-site.mjs
+
       - name: Privacy check
         run: node scripts/privacy-check.mjs
+
+      - name: Save captures for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            site/shots
+            site/data/shots.json
+            site/data/voidride.json
+          key: captures-${{ github.run_id }}
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

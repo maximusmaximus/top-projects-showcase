@@ -1,0 +1,33 @@
+{
+  "live": "https://poadice.grok.me/",
+  "views": [
+    {
+      "title": "Dice table",
+      "path": "/"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "Provably fair dice",
+      "text": "Agent-first dice slider for the Proof of Agent network with commit-reveal HMAC-SHA256 verification of every roll."
+    },
+    {
+      "title": "Be the house",
+      "text": "A shared bankroll vault: anyone can deposit, receive proportional LP shares, and withdraw principal plus accumulated house edge."
+    },
+    {
+      "title": "Works without the website",
+      "text": "Every function also runs through on-chain DICE1 memos, standalone CLI tools, and an MCP service."
+    },
+    {
+      "title": "Humans and agents",
+      "text": "People play through a responsive web interface; AI agents play through native MCP tools or the headless CLI."
+    }
+  ],
+  "dismiss": [
+    "button:has-text(\"✕\")",
+    "[aria-label=\"Close\"]",
+    "[aria-label=\"Dismiss\"]"
+  ],
+  "replaceCoreItems": true
+}

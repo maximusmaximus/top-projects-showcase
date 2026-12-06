@@ -1,0 +1,50 @@
+{
+  "live": "https://bath.grok.me/",
+  "note": "Built with the Grok Build Desktop agent. Live URL is not in the repo homepage field, so it is set here.",
+  "views": [
+    {
+      "title": "Studio",
+      "path": "/"
+    },
+    {
+      "title": "Fan Created library",
+      "path": "/",
+      "click": "button:has-text(\"Fan Created\")"
+    },
+    {
+      "title": "Presets",
+      "path": "/",
+      "click": "button:has-text(\"Presets\")"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "Singing bowls in a 3D room",
+      "text": "Three to twenty bowls, each with its own glass, pitch, size, height, gain, and an optional mallet."
+    },
+    {
+      "title": "Ears, domes and 15 rooms",
+      "text": "Two hollow horn ears, up to four face-down domes, and fifteen room shapes from Rotunda and Shoebox to Golden hall."
+    },
+    {
+      "title": "Stems to record and stream",
+      "text": "Extra ears for recording; a download keeps each stem as its own left and right, and a live stream stays stereo."
+    },
+    {
+      "title": "Share a snapshot",
+      "text": "Share saves the scene you are looking at as a link at /s/<your-name>/<title>.html, with the snapshot as the link card."
+    },
+    {
+      "title": "Presets and Fan Created",
+      "text": "House presets include five dome baths; sort by New, Features, Loved, Played, or Name. Fan Created holds baths people saved."
+    },
+    {
+      "title": "Cast to a bigger screen",
+      "text": "Pair two screens by code or QR: the large one draws the room, the small one keeps the controls."
+    }
+  ],
+  "drop": [
+    "^Share a view$",
+    "^Lumen Bath$"
+  ]
+}

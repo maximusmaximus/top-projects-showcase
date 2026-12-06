@@ -1,0 +1,35 @@
+{
+  "live": "https://maxi.grok.me/",
+  "views": [
+    {
+      "title": "Home",
+      "path": "/"
+    },
+    {
+      "title": "Artist",
+      "path": "/artist"
+    },
+    {
+      "title": "Designer",
+      "path": "/designer"
+    },
+    {
+      "title": "Engineer",
+      "path": "/engineer"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "One public site, three practices",
+      "text": "Max Infeld as artist, designer, and engineer, with a section for each."
+    },
+    {
+      "title": "Live sections",
+      "text": "Marisol Vengas, the Christie's Curio Cards lot, Xerographer Fonts, VOIDRIDE, Alien Worlds, McClaw, and the grok.me works."
+    }
+  ],
+  "drop": [
+    "SUNLIT",
+    "^MAX INFELD$"
+  ]
+}

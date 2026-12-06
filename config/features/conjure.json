@@ -1,0 +1,31 @@
+{
+  "live": "https://conjure.grok.me/",
+  "views": [
+    {
+      "title": "Cauldron",
+      "path": "/"
+    },
+    {
+      "title": "Credits",
+      "path": "/credits"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "One shared cauldron",
+      "text": "Friends drop ingredients into one pot, stir it with a sensor or a finger, capture the brew, and replay it from a link."
+    },
+    {
+      "title": "Eight ingredients",
+      "text": "Ember, Moss, Moon, Salt, Honey, Frost, Ink and Spark: each colors the brew, drops a charm, and plays a tone."
+    },
+    {
+      "title": "Capture and share",
+      "text": "Capture saves a still, a 6 second loop, and a recipe; Share copies a replay link and Remix keeps the lineage."
+    },
+    {
+      "title": "Gather up to 12 players",
+      "text": "A four-character code opens a room for up to 12 players while others watch; guests opt in to each capture."
+    }
+  ]
+}

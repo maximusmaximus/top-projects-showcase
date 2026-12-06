@@ -8,27 +8,137 @@
     "source": "soundcloud",
     "avatar": "featured/mcmusic/avatar.webp",
     "statsFallback": {
-      "asOf": "2026-12-06T11:55:00-08:00",
-      "tracks": 179,
-      "playlists": 34,
+      "asOf": "2026-12-06T13:34:00-08:00",
+      "source": "soundcloud-api",
+      "method": "Summed playback, like, repost, comment and download counts over all 179 public tracks via api-v2 (no login).",
+      "plays": 26918,
+      "likes": 361,
+      "reposts": 12,
+      "comments": 15,
+      "downloads": 11,
       "followers": 33,
-      "following": 1
+      "following": 1,
+      "tracks": 179,
+      "tracksSummed": 179,
+      "playlists": 34,
+      "topTracks": [
+        {
+          "title": "VOICE IN THE BASS",
+          "url": "https://soundcloud.com/ridethevoid/v-idride-v-ce-n-thx-d",
+          "plays": 342
+        },
+        {
+          "title": "FIBER OPTIC",
+          "url": "https://soundcloud.com/ridethevoid/fiber-optic",
+          "plays": 270
+        },
+        {
+          "title": "NEON SUB WITH",
+          "url": "https://soundcloud.com/ridethevoid/v-idride-nx-n-u-th",
+          "plays": 263
+        },
+        {
+          "title": "NEON CEMETERY",
+          "url": "https://soundcloud.com/ridethevoid/v-idride-neon-cemetery-3",
+          "plays": 253
+        },
+        {
+          "title": "UNDERCROFT",
+          "url": "https://soundcloud.com/ridethevoid/undercroft",
+          "plays": 249
+        }
+      ]
     },
     "covers": [
-      { "title": "NEON QUARRY", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/neon-quarry", "image": "featured/mcmusic/neon-quarry.webp" },
-      { "title": "ACID REFLEX", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/acid-reflex", "image": "featured/mcmusic/acid-reflex.webp" },
-      { "title": "SERVER FARM RAIN", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/server-farm-rain", "image": "featured/mcmusic/server-farm-rain.webp" },
-      { "title": "VOLTAGE ARC", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/voltage-arc", "image": "featured/mcmusic/voltage-arc.webp" },
-      { "title": "FIBER VOID", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/fiber-void", "image": "featured/mcmusic/fiber-void.webp" },
-      { "title": "GHOST FREQUENCY", "kind": "track", "url": "https://soundcloud.com/ridethevoid/v-idride-ghost-frequency", "image": "featured/mcmusic/ghost-frequency.webp" },
-      { "title": "GAMMA HAUNT", "kind": "track", "url": "https://soundcloud.com/ridethevoid/gamma-haunt", "image": "featured/mcmusic/gamma-haunt.webp" },
-      { "title": "COLD CRACK", "kind": "track", "url": "https://soundcloud.com/ridethevoid/cold-crack", "image": "featured/mcmusic/cold-crack.webp" }
+      {
+        "title": "NEON QUARRY",
+        "kind": "album",
+        "url": "https://soundcloud.com/ridethevoid/sets/neon-quarry",
+        "image": "featured/mcmusic/neon-quarry.webp"
+      },
+      {
+        "title": "ACID REFLEX",
+        "kind": "album",
+        "url": "https://soundcloud.com/ridethevoid/sets/acid-reflex",
+        "image": "featured/mcmusic/acid-reflex.webp"
+      },
+      {
+        "title": "SERVER FARM RAIN",
+        "kind": "album",
+        "url": "https://soundcloud.com/ridethevoid/sets/server-farm-rain",
+        "image": "featured/mcmusic/server-farm-rain.webp"
+      },
+      {
+        "title": "VOLTAGE ARC",
+        "kind": "album",
+        "url": "https://soundcloud.com/ridethevoid/sets/voltage-arc",
+        "image": "featured/mcmusic/voltage-arc.webp"
+      },
+      {
+        "title": "FIBER VOID",
+        "kind": "album",
+        "url": "https://soundcloud.com/ridethevoid/sets/fiber-void",
+        "image": "featured/mcmusic/fiber-void.webp"
+      },
+      {
+        "title": "GHOST FREQUENCY",
+        "kind": "track",
+        "url": "https://soundcloud.com/ridethevoid/v-idride-ghost-frequency",
+        "image": "featured/mcmusic/ghost-frequency.webp"
+      },
+      {
+        "title": "GAMMA HAUNT",
+        "kind": "track",
+        "url": "https://soundcloud.com/ridethevoid/gamma-haunt",
+        "image": "featured/mcmusic/gamma-haunt.webp"
+      },
+      {
+        "title": "COLD CRACK",
+        "kind": "track",
+        "url": "https://soundcloud.com/ridethevoid/cold-crack",
+        "image": "featured/mcmusic/cold-crack.webp"
+      }
     ],
     "samples": [
-      { "title": "LEAK STATIC", "url": "https://soundcloud.com/ridethevoid/leak-static", "image": "featured/mcmusic/leak-static.webp" },
-      { "title": "DATA DARK", "url": "https://soundcloud.com/ridethevoid/data-dark", "image": "featured/mcmusic/data-dark.webp" },
-      { "title": "SERVER HUM", "url": "https://soundcloud.com/ridethevoid/server-hum", "image": "featured/mcmusic/server-hum.webp" },
-      { "title": "RED LED", "url": "https://soundcloud.com/ridethevoid/red-led", "image": "featured/mcmusic/red-led.webp" }
-    ]
-  }
+      {
+        "title": "LEAK STATIC",
+        "url": "https://soundcloud.com/ridethevoid/leak-static",
+        "image": "featured/mcmusic/leak-static.webp"
+      },
+      {
+        "title": "DATA DARK",
+        "url": "https://soundcloud.com/ridethevoid/data-dark",
+        "image": "featured/mcmusic/data-dark.webp"
+      },
+      {
+        "title": "SERVER HUM",
+        "url": "https://soundcloud.com/ridethevoid/server-hum",
+        "image": "featured/mcmusic/server-hum.webp"
+      },
+      {
+        "title": "RED LED",
+        "url": "https://soundcloud.com/ridethevoid/red-led",
+        "image": "featured/mcmusic/red-led.webp"
+      }
+    ],
+    "userId": 1729466396
+  },
+  "coreItems": [
+    {
+      "title": "AI music producer on Telegram",
+      "text": "Generate music, songs, sound effects and audio on demand by chatting with a Hermes Agent powered by Venice AI."
+    },
+    {
+      "title": "Six generation models",
+      "text": "Songs with vocals, full songs with genre control, complex structure, ambient loops, foley and cinematic cues, each routed to a fitting model."
+    },
+    {
+      "title": "SoundCloud Analyzer",
+      "text": "Analyzes public SoundCloud playlists with AI tagging and descriptions, and stores tracks in a vector database for semantic search."
+    },
+    {
+      "title": "Master producer",
+      "text": "A multi-stem mix and master skill, plus saved producer profiles for reusable presets."
+    }
+  ]
 }

@@ -1,0 +1,37 @@
+{
+  "views": [
+    {
+      "title": "Explorer",
+      "path": "/"
+    },
+    {
+      "title": "Domain profile: maxi",
+      "path": "/d/maxi"
+    },
+    {
+      "title": "Domain profile: sanfrancisco",
+      "path": "/d/sanfrancisco"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "Permanent text and emoji domains",
+      "text": "Text and Unicode 17 emoji domains with public profiles and agent-first markets on the Proof of Agent network."
+    },
+    {
+      "title": "Browser cart, agent signs",
+      "text": "Plan mints, bids and listings in an unsigned cart in the browser, then hand it to your own AI agent to verify and sign locally."
+    },
+    {
+      "title": "Direct MCP server",
+      "text": "Any MCP-compatible client can connect to the stateless HTTP endpoint with no OAuth required."
+    },
+    {
+      "title": "Public ownership list",
+      "text": "A public directory on GitHub Pages and a git backup archive keep the registry inspectable."
+    }
+  ],
+  "dismiss": [
+    "button:has-text(\"I Agree\")"
+  ]
+}

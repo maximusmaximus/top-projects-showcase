@@ -1,0 +1,13 @@
+{
+  "live": "https://decks.grok.me/",
+  "views": [
+    {
+      "title": "Home",
+      "path": "/"
+    },
+    {
+      "title": "About",
+      "path": "/about"
+    }
+  ]
+}

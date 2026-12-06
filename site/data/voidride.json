@@ -1,0 +1,74 @@
+{
+  "asOf": "2026-12-06T21:35:36.258Z",
+  "source": "soundcloud-api",
+  "method": "Summed playback, like, repost, comment and download counts over every public track via api-v2 (no login).",
+  "profile": "https://soundcloud.com/ridethevoid",
+  "plays": 26918,
+  "likes": 361,
+  "reposts": 12,
+  "comments": 15,
+  "downloads": 11,
+  "followers": 33,
+  "following": 1,
+  "tracks": 179,
+  "tracksSummed": 179,
+  "playlists": 34,
+  "topTracks": [
+    {
+      "title": "VOICE IN THE BASS",
+      "url": "https://soundcloud.com/ridethevoid/v-idride-v-ce-n-thx-d",
+      "plays": 342,
+      "likes": 5,
+      "art": "https://i1.sndcdn.com/artworks-BqMsMdi9az5lfGjZ-VNylSg-t300x300.png"
+    },
+    {
+      "title": "FIBER OPTIC",
+      "url": "https://soundcloud.com/ridethevoid/fiber-optic",
+      "plays": 270,
+      "likes": 2,
+      "art": "https://i1.sndcdn.com/artworks-rCGMKN0HTvyIfTD3-o6Gm8w-t300x300.jpg"
+    },
+    {
+      "title": "NEON SUB WITH",
+      "url": "https://soundcloud.com/ridethevoid/v-idride-nx-n-u-th",
+      "plays": 263,
+      "likes": 1,
+      "art": "https://i1.sndcdn.com/artworks-Z8lkbRjoPzquZame-lsd3eg-t300x300.png"
+    },
+    {
+      "title": "NEON CEMETERY",
+      "url": "https://soundcloud.com/ridethevoid/v-idride-neon-cemetery-3",
+      "plays": 253,
+      "likes": 7,
+      "art": "https://i1.sndcdn.com/artworks-LXSGYOgY5FvCdYYG-Rb2Jfw-t300x300.png"
+    },
+    {
+      "title": "UNDERCROFT",
+      "url": "https://soundcloud.com/ridethevoid/undercroft",
+      "plays": 249,
+      "likes": 4,
+      "art": "https://i1.sndcdn.com/artworks-SUZWQho6bpvTe4Ye-Eltc2A-t300x300.jpg"
+    },
+    {
+      "title": "APOGEE DRIFT",
+      "url": "https://soundcloud.com/ridethevoid/apogee-drift",
+      "plays": 236,
+      "likes": 5,
+      "art": "https://i1.sndcdn.com/artworks-Smx4pd0nRc5Q1jfH-0o1jzA-t300x300.png"
+    },
+    {
+      "title": "DRILL IN THE DARK",
+      "url": "https://soundcloud.com/ridethevoid/v-idride-dr-ll-n-thx-ddrk",
+      "plays": 229,
+      "likes": 4,
+      "art": "https://i1.sndcdn.com/artworks-hBwSXX6ilMFdayig-F9aqaw-t300x300.png"
+    },
+    {
+      "title": "CRESTFALL",
+      "url": "https://soundcloud.com/ridethevoid/crestfall",
+      "plays": 228,
+      "likes": 7,
+      "art": "https://i1.sndcdn.com/artworks-VIpjKQPpmzA0ul8p-wl6j9A-t300x300.png"
+    }
+  ]
+}

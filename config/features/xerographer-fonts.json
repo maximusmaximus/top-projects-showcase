@@ -1,0 +1,42 @@
+{
+  "views": [
+    {
+      "title": "Catalog",
+      "path": "/"
+    },
+    {
+      "title": "A face: Funsized",
+      "path": "/font/funsized"
+    },
+    {
+      "title": "The Specimen Ledger",
+      "path": "/book"
+    },
+    {
+      "title": "Agentic licensing",
+      "path": "/agents"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "1,376 original typefaces",
+      "text": "Drawn since 2012: eroded, cartoon, script, horror, stencil, and the rest of the photocopy cabinet, all in one library."
+    },
+    {
+      "title": "A page for every face",
+      "text": "The catalog at fonts.grok.me lets you set type, share a composition, and license commercial use for each face."
+    },
+    {
+      "title": "Agentic font licensing",
+      "text": "AI agents can find, preview and license Xerographer faces for commercial use on their own."
+    },
+    {
+      "title": "The Specimen Ledger",
+      "text": "All 1,376 typefaces in one 530-page hardcover, a numbered limited edition of 500 copies."
+    }
+  ],
+  "dismiss": [
+    "[aria-label=\"Close\"]",
+    "button:has-text(\"×\")"
+  ]
+}

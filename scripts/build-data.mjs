@@ -6,6 +6,8 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const qrcode = require('./qrcode.cjs');
+import { scrub, buildHours, composeFeatures, LOCALPATH } from './lib.mjs';
+const SETTINGS = JSON.parse(await readFile(new URL('../config/settings.json', import.meta.url), 'utf8'));
 
 const OWNER = process.env.SHOWCASE_OWNER || process.env.GITHUB_REPOSITORY_OWNER || 'maximusmaximus';
 const SELF = (process.env.GITHUB_REPOSITORY || '').split('/')[1] || 'top-projects-showcase';
@@ -22,6 +24,7 @@ const HIDE_EXPLICIT = new Set((HIDE_CFG.exclude || []).map(String));
 const HIDE_INCLUDE = new Set((HIDE_CFG.include || []).map(String));
 const HIDE_TOKENS = new Set((HIDE_CFG.nameTokens || []).map((t) => String(t).toLowerCase()));
 const HIDE_TEXT = (HIDE_CFG.textPatterns || []).map((p) => new RegExp(p, 'i'));
+const ALWAYS = (HIDE_CFG.always || []).map(String);
 
 function hideReason(repo) {
   const name = repo.name;
@@ -52,6 +55,56 @@ async function api(path, { retries = 0 } = {}) {
   }
   return null;
 }
+async function countVia(path) {
+  // Count items cheaply: request per_page=1 and read the last page number from the Link header.
+  const sep = path.includes('?') ? '&' : '?';
+  const r = await fetch(`https://api.github.com${path}${sep}per_page=1`, { headers: H });
+  if (!r.ok) return null;
+  const link = r.headers.get('link') || '';
+  const m = link.match(/[?&]page=(\d+)>;\s*rel="last"/);
+  if (m) return Number(m[1]);
+  const j = await r.json();
+  return Array.isArray(j) ? j.length : null;
+}
+async function commitHistory(name) {
+  const cfg = SETTINGS.buildHours || {};
+  const ignore = new Set((cfg.ignoreAuthors || []).map((x) => x.toLowerCase()));
+  const out = [];
+  let truncated = false;
+  for (let page = 1; ; page++) {
+    if (page > (cfg.maxCommitPages || 60)) { truncated = true; break; }
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${name}/commits?per_page=100&page=${page}`, { headers: H });
+    if (!r.ok) break;
+    const arr = await r.json();
+    if (!Array.isArray(arr) || !arr.length) break;
+    for (const c of arr) {
+      const login = (c.author?.login || '').toLowerCase();
+      const nm = (c.commit?.author?.name || '').toLowerCase();
+      if (ignore.has(login) || /\[bot\]$/.test(login) || /\[bot\]$/.test(nm)) continue;
+      // Author key stays in memory only; no names or emails are written out.
+      out.push({ t: Date.parse(c.commit?.author?.date || c.commit?.committer?.date), a: login || nm || 'unknown' });
+    }
+    if (arr.length < 100) break;
+  }
+  return { commits: out, truncated };
+}
+function readmeAssets(md, name, branch) {
+  const raw = (u) => (/^https?:\/\//.test(u) ? u : `https://raw.githubusercontent.com/${OWNER}/${name}/${branch}/${u.replace(/^\.?\//, '')}`);
+  const imgs = [];
+  for (const m of md.matchAll(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)|<img[^>]+src="([^"]+)"[^>]*?(?:alt="([^"]*)")?/g)) {
+    const src = m[2] || m[3]; const alt = m[1] || m[4] || '';
+    if (!src || /shields\.io|badge|zenodo\.org\/badge|\/actions\/workflows\//i.test(src) || /\.svg(\?|$)/i.test(src)) continue;
+    if (!/\.(png|jpe?g|webp|gif)(\?|$)/i.test(src)) continue;
+    imgs.push({ url: raw(src), alt: scrub(alt).slice(0, 80) });
+  }
+  const links = [];
+  for (const m of md.matchAll(/https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s)"'<>`*]*)?/gi)) {
+    const u = m[0].replace(/[.,;:!]+$/, '');
+    if (/github\.com|githubusercontent|shields\.io|example\.com|localhost|api\.|\/api\/|\.(json|txt|md|pdf|xml|png|jpe?g|svg|zip)(\?|$)|llms|well-known|openapi|mcp/i.test(u)) continue;
+    if (!links.includes(u)) links.push(u);
+  }
+  return { images: imgs.slice(0, 6), links: links.slice(0, 12) };
+}
 async function pinned() {
   if (!TOKEN) return [];
   const q = `{ user(login:"${OWNER}") { pinnedItems(first:10, types:REPOSITORY) { nodes { ... on Repository { name isPrivate } } } } }`;
@@ -62,18 +115,6 @@ async function pinned() {
 }
 
 // ---- privacy scrubbing for README text -------------------------------------------------
-export function scrub(s) {
-  return String(s)
-    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
-    .replace(/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,})\b/g, '[redacted]')
-    .replace(/\b0x[a-fA-F0-9]{16,}\b/g, '[address]')
-    .replace(/\b[a-fA-F0-9]{40,}\b/g, '[hash]')
-    .replace(/\b(bc1|[13])[a-km-zA-HJ-NP-Z1-9]{25,60}\b/g, '[address]')
-    .replace(/\b[1-9A-HJ-NP-Za-km-z]{32,44}\b/g, (m) => (/\d/.test(m) && /[a-z]/.test(m) && /[A-Z]/.test(m) ? '[address]' : m))
-    .replace(/\b[A-Za-z0-9+/_-]{40,}={0,2}/g, (m) => (/^https?:/.test(m) ? m : '[redacted]'))
-    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[ip]')
-    .replace(/(api[_-]?key|secret|token|password|passphrase|mnemonic)\s*[:=]\s*\S+/gi, '$1=[redacted]');
-}
 function clean(md) {
   return scrub(md
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -156,34 +197,27 @@ async function loadFeatureConfig(repoName) {
   }
 }
 
-function parseHydration(html) {
-  const at = html.indexOf('window.__sc_hydration');
-  if (at < 0) throw new Error('SoundCloud hydration not found');
-  const eq = html.indexOf('=', at);
-  let i = eq + 1;
-  while (html[i] && /\s/.test(html[i])) i++;
-  if (html[i] !== '[') throw new Error('SoundCloud hydration is not an array');
-  let depth = 0, inStr = false, esc = false;
-  for (let j = i; j < html.length; j++) {
-    const c = html[j];
-    if (inStr) {
-      if (esc) esc = false;
-      else if (c === '\\') esc = true;
-      else if (c === '"') inStr = false;
-      continue;
-    }
-    if (c === '"') inStr = true;
-    else if (c === '[') depth++;
-    else if (c === ']') {
-      depth--;
-      if (depth === 0) return JSON.parse(html.slice(i, j + 1));
-    }
-  }
-  throw new Error('SoundCloud hydration truncated');
+async function readJson(url) {
+  try { return JSON.parse(await readFile(url, 'utf8')); } catch { return null; }
 }
 
+// VOIDRIDE stats come from scripts/soundcloud-stats.mjs (run just before this script in CI), which sums
+// public counts over every public track and keeps the last good snapshot on failure. The committed
+// statsFallback in config/features/Mcmusic.json is the floor. Nothing here is estimated.
 async function refreshSoundCloudFeature(feat) {
   const fallback = feat.statsFallback || {};
+  const snap = await readJson(new URL('../site/data/voidride.json', import.meta.url));
+  const newest = snap && snap.asOf && Date.parse(snap.asOf) >= Date.parse(fallback.asOf || 0) ? snap : fallback;
+  const num = (v) => (Number.isFinite(v) ? v : null);
+  const topTracks = (newest.topTracks || []).filter((t) => SC_OK.test(t.url)).slice(0, 5)
+    .map((t) => ({ title: scrub(String(t.title || '')), url: t.url, plays: num(t.plays), art: t.art && SC_OK.test(t.art) ? t.art : '' }));
+  const cfgSamples = (feat.samples || []).filter((c) => SC_OK.test(c.url));
+  const samples = [
+    ...topTracks.slice(0, 2).map((t) => ({ title: t.title, url: t.url, image: t.art, plays: t.plays, top: true })),
+    ...cfgSamples,
+  ].filter((c, i, arr) => arr.findIndex((x) => x.url === c.url) === i).slice(0, 4);
+  const stats = {};
+  for (const k of ['plays', 'likes', 'reposts', 'comments', 'downloads', 'followers', 'following', 'tracks', 'playlists']) stats[k] = num(newest[k]);
   const base = {
     name: feat.name,
     role: feat.role || '',
@@ -191,39 +225,15 @@ async function refreshSoundCloudFeature(feat) {
     profile: feat.profile,
     avatar: feat.avatar || '',
     covers: (feat.covers || []).filter((c) => SC_OK.test(c.url)),
-    samples: (feat.samples || []).filter((c) => SC_OK.test(c.url)),
-    stats: {
-      tracks: fallback.tracks,
-      playlists: fallback.playlists,
-      followers: fallback.followers,
-      following: fallback.following,
-    },
-    asOf: fallback.asOf,
-    statsSource: 'fallback',
+    samples,
+    topTracks,
+    stats,
+    tracksSummed: num(newest.tracksSummed),
+    method: newest.method || '',
+    asOf: newest.asOf,
+    statsSource: newest === snap ? 'build' : 'fallback',
   };
-  if (!feat.profile || !SC_OK.test(feat.profile)) return base;
-  try {
-    const r = await fetch(feat.profile, { headers: { 'User-Agent': 'top-projects-showcase', Accept: 'text/html' } });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const html = await r.text();
-    const hydra = parseHydration(html);
-    const user = (hydra.find((x) => x && x.hydratable === 'user') || {}).data;
-    if (!user || typeof user.track_count !== 'number') throw new Error('no public user counts');
-    // Only copy counts that SoundCloud shows on the public profile.
-    // Do not estimate or invent plays / likes received — those are not public totals.
-    base.stats = {
-      tracks: user.track_count,
-      playlists: user.playlist_count,
-      followers: user.followers_count,
-      following: user.followings_count,
-    };
-    base.asOf = new Date().toISOString();
-    base.statsSource = 'live';
-    if (user.username) base.name = String(user.username);
-    console.log('  featured SoundCloud', feat.profile, JSON.stringify(base.stats), base.statsSource);
-  } catch (e) {
-    console.log('  featured SoundCloud fallback:', e.message);
-  }
+  console.log('  featured SoundCloud', JSON.stringify(stats), base.statsSource, base.asOf);
   base.qr = qrSvg(feat.profile);
   return base;
 }
@@ -272,59 +282,99 @@ async function main() {
     order.push(s.name); sources[s.name] = ['active'];
   }
   const picked = order.slice(0, MAX);
+  for (const n of ALWAYS) {
+    if (!byName.has(n) || picked.includes(n)) continue;
+    picked.push(n); sources[n] = [...(sources[n] || []), 'always'];
+    if (commitsBy[n] == null) {
+      const c = await api(`/repos/${OWNER}/${n}/commits?since=${since}&per_page=100`);
+      commitsBy[n] = Array.isArray(c) ? c.length : 0;
+    }
+  }
+
+  // Keep the previous live-site info (from the last screenshot run) so core items can use it.
+  let shotsPrev = {};
+  try { shotsPrev = JSON.parse(await readFile(new URL('../site/data/shots.json', import.meta.url), 'utf8')).projects || {}; } catch {}
 
   const projects = [];
   for (const name of picked) {
-    const r = byName.get(name);
-    const [langs, topics, readme, weeks] = await Promise.all([
+    const r0 = byName.get(name);
+    const [r, langs, topics, readme, releasesArr, contributors, totalCommits, deployments, history, pages] = await Promise.all([
+      api(`/repos/${OWNER}/${name}`),
       api(`/repos/${OWNER}/${name}/languages`),
       api(`/repos/${OWNER}/${name}/topics`),
       fetch(`https://api.github.com/repos/${OWNER}/${name}/readme`, { headers: { ...H, Accept: 'application/vnd.github.raw+json' } }).then((x) => (x.ok ? x.text() : '')),
-      api(`/repos/${OWNER}/${name}/stats/commit_activity`, { retries: 4 }),
+      api(`/repos/${OWNER}/${name}/releases?per_page=100`),
+      countVia(`/repos/${OWNER}/${name}/contributors?anon=1`),
+      countVia(`/repos/${OWNER}/${name}/commits`),
+      countVia(`/repos/${OWNER}/${name}/deployments`),
+      commitHistory(name),
+      r0.has_pages ? api(`/repos/${OWNER}/${name}/pages`) : Promise.resolve(null),
     ]);
-    const total = Object.values(langs || {}).reduce((a, b) => a + b, 0) || 1;
-    const languages = Object.entries(langs || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([lang, bytes]) => ({ name: lang, pct: Math.round((bytes / total) * 1000) / 10 }));
+    const repo = r || r0;
+    const total = Object.values(langs || {}).reduce((x, y) => x + y, 0) || 1;
+    const languages = Object.entries(langs || {}).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([lang, bytes]) => ({ name: lang, pct: Math.round((bytes / total) * 1000) / 10 }));
     const rd = parseReadme(readme);
-    const url = r.html_url;
-    const home = r.homepage && /^https?:\/\//.test(r.homepage) ? r.homepage : '';
-    projects.push({
-      name: r.name,
+    const assets = readmeAssets(readme || '', name, repo.default_branch || 'main');
+    const featCfg = (await loadFeatureConfig(name)) || {};
+    const url = repo.html_url;
+    const pagesUrl = repo.has_pages ? (pages?.html_url || `https://${OWNER.toLowerCase()}.github.io/${name}/`) : '';
+    const home = featCfg.live || (repo.homepage && /^https?:\/\//.test(repo.homepage) ? repo.homepage : '') || pagesUrl || '';
+    const rels = (Array.isArray(releasesArr) ? releasesArr : []).filter((x) => !x.draft);
+    const latest = rels.find((x) => !x.prerelease) || rels[0];
+    const hours = buildHours(history.commits, SETTINGS.buildHours || {});
+    hours.truncated = history.truncated;
+    const readmeText = (readme || '').replace(/```[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[#>*_`|\[\]()!-]/g, ' ');
+    const p = {
+      name: repo.name,
       url,
       homepage: home,
+      homepageSource: featCfg.live ? 'config' : repo.homepage ? 'repo homepage' : pagesUrl ? 'GitHub Pages' : '',
+      pagesUrl,
+      pagesStatus: repo.has_pages ? (pages?.status || 'enabled') : 'off',
       qr: qrSvg(url),
       homepageQr: home ? qrSvg(home) : '',
-      description: (scrub(r.description || '').replace(/[\s,.;]*(?:commercial licensing|contact|email)?:?\s*\[email\]\.?/gi, '').trim()) || rd.summary.slice(0, 140),
-      summary: rd.summary,
-      features: rd.features,
+      description: scrub(featCfg.tagline || '') || (scrub(repo.description || '').replace(/[\s,.;]*(?:commercial licensing|contact|email)?:?\s*\[email\]\.?/gi, '').trim()) || rd.summary.slice(0, 140),
+      summary: scrub(featCfg.summary || '') || rd.summary,
+      readmeFeatures: rd.features.filter((f) => !LOCALPATH.test(`${f.title} ${f.text}`)),
       topics: (topics?.names || []).slice(0, 8),
       languages,
-      stars: r.stargazers_count,
-      forks: r.forks_count,
-      watchers: r.subscribers_count ?? r.watchers_count,
-      openIssues: r.open_issues_count,
-      sizeKb: r.size,
-      license: r.license?.spdx_id && r.license.spdx_id !== 'NOASSERTION' ? r.license.spdx_id : '',
-      created: r.created_at,
-      pushed: r.pushed_at,
+      stars: repo.stargazers_count,
+      forks: repo.forks_count,
+      watchers: repo.subscribers_count ?? 0,
+      openIssues: repo.open_issues_count,
+      contributors: contributors ?? 0,
+      totalCommits: totalCommits ?? history.commits.length,
+      deployments: deployments ?? 0,
+      releases: rels.length,
+      latestRelease: latest ? { tag: scrub(latest.tag_name), name: scrub(latest.name || ''), date: latest.published_at || latest.created_at, url: latest.html_url } : null,
+      sizeKb: repo.size,
+      license: repo.license?.spdx_id && repo.license.spdx_id !== 'NOASSERTION' ? repo.license.spdx_id : '',
+      created: repo.created_at,
+      pushed: repo.pushed_at,
       commits30d: commitsBy[name] ?? 0,
-      weekly: Array.isArray(weeks) ? weeks.map((w) => w.total) : [],
+      readmeWords: readmeText.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length,
+      buildHours: hours,
+      readmeImages: assets.images,
+      readmeLinks: assets.links,
+      views: featCfg.views || null,
+      dismiss: featCfg.dismiss || [],
       sources: sources[name],
-    });
-    const featCfg = await loadFeatureConfig(name);
-    if (featCfg && featCfg.featured) {
-      const featured = featCfg.featured.source === 'soundcloud'
+    };
+    p.features = composeFeatures(p, featCfg, shotsPrev[name]?.siteInfo || null);
+    if (featCfg.featured) {
+      p.featured = featCfg.featured.source === 'soundcloud'
         ? await refreshSoundCloudFeature(featCfg.featured)
         : { ...featCfg.featured, bio: scrub(featCfg.featured.bio || ''), qr: featCfg.featured.profile ? qrSvg(featCfg.featured.profile) : '', statsSource: 'fallback', asOf: featCfg.featured.statsFallback?.asOf, stats: featCfg.featured.statsFallback };
-      projects[projects.length - 1].featured = featured;
     }
-    console.log('  +', name, sources[name].join('+'), `${commitsBy[name]} commits/30d`);
+    projects.push(p);
+    console.log('  +', name, sources[name].join('+'), `${commitsBy[name]} commits/30d`, `${hours.hours}h/${hours.sessions} sessions`, `${p.totalCommits} commits`, home || '(no live site)');
   }
 
   const profileUrl = user.html_url;
   const out = {
     generatedAt: new Date().toISOString(),
     owner: { login: user.login, name: user.name || user.login, url: profileUrl, avatar: user.avatar_url, publicRepos: user.public_repos, qr: qrSvg(profileUrl) },
-    selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, hidden, note: 'Pinned repos first, then most active public art, products, apps, fonts, collections and sites. Infrastructure and workflow/tooling are hidden (config/exclude.json + heuristics). The GitHub repo is the single source of truth.' },
+    selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, hidden, buildHours: SETTINGS.buildHours, note: 'Pinned repos first, then most active public art, products, apps, fonts, collections and sites. Infrastructure and workflow/tooling are hidden (config/exclude.json + heuristics). The GitHub repo is the single source of truth.' },
     projects,
   };
   await mkdir(new URL('../site/data/', import.meta.url), { recursive: true });

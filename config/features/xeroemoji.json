@@ -1,0 +1,44 @@
+{
+  "views": [
+    {
+      "title": "Home",
+      "path": "/"
+    },
+    {
+      "title": "Gallery",
+      "path": "/demos/"
+    },
+    {
+      "title": "Skin tones",
+      "path": "/demos/skin-tones.html"
+    },
+    {
+      "title": "Chat demo",
+      "path": "/demos/chat.html"
+    }
+  ],
+  "coreItems": [
+    {
+      "title": "3,963 emoji, Unicode 18.0",
+      "text": "Every fully-qualified emoji in the Xerographer style, drawn as SVG and rendered as 512x512 PNG, including skin tones, ZWJ sequences, flags and keycaps."
+    },
+    {
+      "title": "Try it in the browser",
+      "text": "Search the whole set, try skin tones, and copy any emoji from the live gallery; nothing to install."
+    },
+    {
+      "title": "npm and PyPI packages",
+      "text": "The xeroemoji packages look up any emoji, search by name, and turn text into HTML with Xero Emoji images."
+    },
+    {
+      "title": "Started in 2016",
+      "text": "First shown in public as Xeromoji on World Emoji Day 2017, presented as a full Unicode emoji font from Xerographer Fonts."
+    }
+  ],
+  "drop": [
+    "^iOS$",
+    "^Android$",
+    "^App size$"
+  ],
+  "summary": "A complete emoji set in the Xerographer style: all 3,963 fully-qualified emoji of Unicode Emoji 18.0, each drawn as an SVG and rendered as a 512×512 PNG, with every skin tone, ZWJ sequence, flag and keycap."
+}
