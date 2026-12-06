@@ -42,14 +42,21 @@ async function main() {
     ? await get(withId(`https://api-v2.soundcloud.com/users/${CFG.userId}`))
     : await get(withId(`https://api-v2.soundcloud.com/resolve?url=${encodeURIComponent(CFG.profile)}`));
   if (!user || user.kind !== 'user' || typeof user.track_count !== 'number') throw new Error('unexpected user payload');
-  const tracks = [];
-  let next = `https://api-v2.soundcloud.com/users/${user.id}/tracks?limit=200&linked_partitioning=1`;
-  for (let page = 0; next && page < 30; page++) {
-    const body = await get(withId(next.replace(/([?&])client_id=[^&]*&?/, '$1')));
-    for (const t of body.collection || []) if (t && t.kind === 'track') tracks.push(t);
-    next = body.next_href || null;
+  async function collect(path, kind) {
+    const items = [];
+    let next = `https://api-v2.soundcloud.com${path}${path.includes('?') ? '&' : '?'}limit=200&linked_partitioning=1`;
+    for (let page = 0; next && page < 30; page++) {
+      const body = await get(withId(next.replace(/([?&])client_id=[^&]*&?/, '$1')));
+      for (const t of body.collection || []) if (t && (!kind || t.kind === kind)) items.push(t);
+      next = body.next_href || null;
+    }
+    return items;
   }
-  if (!tracks.length || tracks.length < user.track_count * 0.9) throw new Error(`only ${tracks.length} of ${user.track_count} public tracks returned`);
+  // Prefer the public collection the sum walks, not the profile's track_count / playlist_count
+  // (those can lag or exclude items the listing still returns).
+  const tracks = await collect(`/users/${user.id}/tracks`, 'track');
+  if (!tracks.length) throw new Error('no public tracks returned');
+  const playlists = await collect(`/users/${user.id}/playlists`, 'playlist');
   const sum = (k) => tracks.reduce((a, t) => a + (Number.isFinite(t[k]) ? t[k] : 0), 0);
   const top = [...tracks].sort((a, b) => (b.playback_count || 0) - (a.playback_count || 0)).slice(0, 8)
     .map((t) => ({ title: String(t.title || '').slice(0, 80), url: String(t.permalink_url || ''), plays: t.playback_count || 0, likes: t.likes_count || 0, art: /^https:\/\/i1\.sndcdn\.com\//.test(t.artwork_url || '') ? t.artwork_url.replace('-large.', '-t300x300.') : '' }))
@@ -66,14 +73,14 @@ async function main() {
     downloads: sum('download_count'),
     followers: user.followers_count,
     following: user.followings_count,
-    tracks: user.track_count,
+    tracks: tracks.length,
     tracksSummed: tracks.length,
-    playlists: user.playlist_count,
+    playlists: playlists.length || user.playlist_count,
     topTracks: top,
   };
   CID = null;
   await writeFile(OUT, JSON.stringify(snap, null, 2) + '\n');
-  console.log(`VOIDRIDE stats: ${snap.plays} plays, ${snap.likes} likes, ${snap.reposts} reposts, ${snap.comments} comments, ${snap.downloads} downloads over ${snap.tracksSummed} tracks; ${snap.followers} followers, ${snap.playlists} playlists`);
+  console.log(`VOIDRIDE stats: ${snap.plays} plays, ${snap.likes} likes, ${snap.reposts} reposts, ${snap.comments} comments, ${snap.downloads} downloads over ${snap.tracks} public tracks; ${snap.followers} followers, ${snap.playlists} playlists (profile said ${user.track_count} tracks, ${user.playlist_count} playlists)`);
 }
 
 main().catch((e) => {
