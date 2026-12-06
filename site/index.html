@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Top Projects Showcase — click-through slideshow</title>
+<meta name="description" content="An interactive, click-through slideshow of the most active public GitHub projects. Built automatically from the GitHub API.">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a14'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%2300e0b0' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff5ca8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><span>Top Projects</span><em id="owner-label"></em></div>
+  <div class="counter" id="counter" aria-live="polite"></div>
+  <nav class="tools" aria-label="Slideshow tools">
+    <button id="btn-grid" title="Overview (G)" aria-label="Overview">▦</button>
+    <button id="btn-thumbs" title="Thumbnails (T)" aria-label="Toggle thumbnails">▤</button>
+    <button id="btn-full" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+    <button id="btn-help" title="Keyboard help (?)" aria-label="Help">?</button>
+  </nav>
+</header>
+
+<main id="stage" aria-live="off"><noscript><p class="noscript">This slideshow needs JavaScript. <a href="https://github.com/maximusmaximus">View the projects on GitHub</a>.</p></noscript></main>
+
+<button class="nav prev" id="prev" aria-label="Previous slide">‹</button>
+<button class="nav next" id="next" aria-label="Next slide">›</button>
+
+<footer class="dock">
+  <div class="thumbs" id="thumbs" role="tablist" aria-label="Slides"></div>
+  <div class="progress"><div class="bar" id="bar"></div><div class="dots" id="dots"></div></div>
+</footer>
+
+<section id="overview" class="overlay" hidden aria-label="Overview"><div class="overview-grid" id="overview-grid"></div></section>
+<section id="help" class="overlay" hidden aria-label="Help">
+  <div class="helpcard">
+    <h2>Controls</h2>
+    <ul>
+      <li><kbd>←</kbd> <kbd>→</kbd> or swipe — previous / next slide</li>
+      <li><kbd>Space</kbd> / <kbd>Enter</kbd> / click a slide — reveal its core items</li>
+      <li>Click a core item — spotlight it</li>
+      <li><kbd>G</kbd> overview · <kbd>T</kbd> thumbnails · <kbd>F</kbd> fullscreen · <kbd>Esc</kbd> close</li>
+      <li><kbd>Home</kbd> / <kbd>End</kbd> — first / last</li>
+    </ul>
+    <button id="help-close">Got it</button>
+  </div>
+</section>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
