@@ -10,6 +10,7 @@ An interactive, click-through slideshow of a GitHub user's **pinned** and **most
    - Pinned repos come first, then the most active repos (commits in the last 30 days).
    - Pinned and active lists are **de-duplicated by repository** — the GitHub repo is the single source of truth (description, topics, languages, README highlights, homepage, stars, last push).
    - Forks, archived repos, private repos and repos whose names suggest credential tooling are skipped.
+   - **Infrastructure and workflow/tooling projects are always hidden.** The rule lives in `config/exclude.json` (explicit names, plus name-token and description/topic heuristics) and is applied in `scripts/build-data.mjs`. The list is then backfilled to 10 with the next most active public art, products, apps, fonts, collections and sites.
    - README text is scrubbed (emails, token/key/address-like strings, IPs) and risky bullet points are dropped.
    - QR codes are pre-generated as inline SVG at build time (bundled MIT-licensed [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator)).
 2. `site/` is a static, dependency-free app (`index.html`, `style.css`, `app.js`).

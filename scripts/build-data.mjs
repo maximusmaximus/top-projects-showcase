@@ -2,7 +2,7 @@
 // Builds site/data/projects.json from the PUBLIC GitHub API.
 // Pinned repos first, then most-active repos, de-duplicated by repo (the repo is the source of truth).
 // Uses GITHUB_TOKEN if present (for GraphQL pinned items + rate limits). Never writes the token anywhere.
-import { writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const qrcode = require('./qrcode.cjs');
@@ -15,6 +15,31 @@ const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 // Repos whose names suggest credentials/secrets tooling are never featured, even though they are public.
 const SENSITIVE_NAME = /(key|secret|token|wallet|private|password|cred|seed)/i;
 const EXCLUDE = new Set([SELF, OWNER, `${OWNER}.github.io`, '.github']);
+
+// Durable hide-rule: infrastructure + workflow/tooling never appear in the deck.
+const HIDE_CFG = JSON.parse(await readFile(new URL('../config/exclude.json', import.meta.url), 'utf8'));
+const HIDE_EXPLICIT = new Set((HIDE_CFG.exclude || []).map(String));
+const HIDE_INCLUDE = new Set((HIDE_CFG.include || []).map(String));
+const HIDE_TOKENS = new Set((HIDE_CFG.nameTokens || []).map((t) => String(t).toLowerCase()));
+const HIDE_TEXT = (HIDE_CFG.textPatterns || []).map((p) => new RegExp(p, 'i'));
+
+function hideReason(repo) {
+  const name = repo.name;
+  if (HIDE_EXPLICIT.has(name)) return 'explicit exclude: infrastructure or workflow/tooling';
+  if (HIDE_INCLUDE.has(name)) return null;
+  const tokens = String(name).toLowerCase().split(/[-_./]+/).filter(Boolean);
+  const hit = tokens.find((t) => HIDE_TOKENS.has(t));
+  if (hit) return `name token "${hit}"`;
+  const lower = String(name).toLowerCase();
+  for (const t of HIDE_TOKENS) {
+    if (t.includes('-') && lower.includes(t)) return `name contains "${t}"`;
+  }
+  const text = [repo.description, ...(repo.topics || [])].filter(Boolean).join(' · ');
+  for (const re of HIDE_TEXT) {
+    if (re.test(text)) return `description/topics matched /${re.source}/`;
+  }
+  return null;
+}
 
 const H = { 'User-Agent': 'top-projects-showcase', Accept: 'application/vnd.github+json', ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -128,8 +153,18 @@ async function main() {
     repos.push(...page);
     if (page.length < 100) break;
   }
-  const eligible = repos.filter((r) => !r.private && !r.fork && !r.archived && !r.disabled && !EXCLUDE.has(r.name) && !SENSITIVE_NAME.test(r.name));
+  const hidden = [];
+  const eligible = repos.filter((r) => {
+    if (r.private || r.fork || r.archived || r.disabled || EXCLUDE.has(r.name) || SENSITIVE_NAME.test(r.name)) return false;
+    const why = hideReason(r);
+    if (why) { hidden.push({ name: r.name, reason: why }); return false; }
+    return true;
+  });
   const byName = new Map(eligible.map((r) => [r.name, r]));
+  if (hidden.length) {
+    console.log('Hidden infrastructure / workflow / tooling:');
+    for (const h of hidden) console.log('  -', h.name, '·', h.reason);
+  }
   const since = new Date(Date.now() - WINDOW_DAYS * 864e5).toISOString();
 
   const pins = (await pinned()).filter((n) => byName.has(n));
@@ -197,7 +232,7 @@ async function main() {
   const out = {
     generatedAt: new Date().toISOString(),
     owner: { login: user.login, name: user.name || user.login, url: profileUrl, avatar: user.avatar_url, publicRepos: user.public_repos, qr: qrSvg(profileUrl) },
-    selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, note: 'Pinned repos first, then most active public repos. The GitHub repo is the single source of truth.' },
+    selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, hidden, note: 'Pinned repos first, then most active public art, products, apps, fonts, collections and sites. Infrastructure and workflow/tooling are hidden (config/exclude.json + heuristics). The GitHub repo is the single source of truth.' },
     projects,
   };
   await mkdir(new URL('../site/data/', import.meta.url), { recursive: true });
