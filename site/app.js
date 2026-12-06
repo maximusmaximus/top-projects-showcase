@@ -90,9 +90,74 @@ function countUp(root) {
   });
 }
 
+function featuredStatsLine(f) {
+  if (!f?.stats) return '';
+  const bits = [];
+  if (f.stats.tracks != null) bits.push(`${f.stats.tracks} tracks`);
+  if (f.stats.playlists != null) bits.push(`${f.stats.playlists} albums/playlists`);
+  if (f.stats.followers != null) bits.push(`${f.stats.followers} followers`);
+  if (f.stats.following != null) bits.push(`following ${f.stats.following}`);
+  return bits.join(' · ');
+}
+function asOfLabel(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(+d)) return '';
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  return fmt.format(d);
+}
+function scEmbed(url) {
+  const u = new URL('https://w.soundcloud.com/player/');
+  u.searchParams.set('url', url);
+  u.searchParams.set('auto_play', 'false');
+  u.searchParams.set('hide_related', 'true');
+  u.searchParams.set('show_comments', 'false');
+  u.searchParams.set('show_user', 'true');
+  u.searchParams.set('show_reposts', 'false');
+  u.searchParams.set('show_teaser', 'false');
+  u.searchParams.set('visual', 'false');
+  u.searchParams.set('color', '00c8a0');
+  return u.href;
+}
+function featuredPanel(f) {
+  if (!f) return '';
+  const st = f.stats || {};
+  const asof = asOfLabel(f.asOf);
+  const stat = (n, label) => n == null ? '' : `<div class="stat"><b data-count="${n}">0</b><span>${label}</span></div>`;
+  const covers = (f.covers || []).map((c) => `<a class="cover" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title)}"><img src="${esc(c.image)}" alt="${esc(c.title)} cover" width="200" height="200" loading="lazy"><span>${esc(c.title)}</span></a>`).join('');
+  const samples = (f.samples || []).map((c, i) => `<button type="button" class="sample" data-sc-play="${esc(c.url)}" data-sc-title="${esc(c.title)}" aria-label="Play ${esc(c.title)} on SoundCloud"><img src="${esc(c.image)}" alt="" width="56" height="56" loading="lazy"><span class="sample-meta"><b>${esc(c.title)}</b><small>VOIDRIDE · SoundCloud</small></span><i>▶</i></button>`).join('');
+  return `
+    <div class="card featured" data-featured>
+      <div class="feat-head">
+        ${f.avatar ? `<img class="feat-avatar" src="${esc(f.avatar)}" alt="${esc(f.name)} avatar" width="72" height="72">` : ''}
+        <div class="feat-id">
+          <h3>Featured artist</h3>
+          <p class="feat-name">${esc(f.name)}</p>
+          ${f.role ? `<p class="feat-role">${esc(f.role)}</p>` : ''}
+          ${f.bio ? `<p class="feat-bio">${esc(f.bio)}</p>` : ''}
+        </div>
+        <a class="qr feat-head-qr" href="${esc(f.profile)}" target="_blank" rel="noopener" aria-label="QR code linking to ${esc(f.name)} on SoundCloud">${f.qr}</a>
+      </div>
+      <div class="stats feat-stats">
+        ${stat(st.tracks, 'Tracks')}
+        ${stat(st.playlists, 'Albums / playlists')}
+        ${stat(st.followers, 'Followers')}
+        ${stat(st.following, 'Following')}
+      </div>
+      ${asof ? `<p class="url feat-asof">Public SoundCloud stats as of ${esc(asof)}${f.statsSource === 'live' ? ' · refreshed at build' : ' · committed fallback'}</p>` : ''}
+      <h3>Cover art</h3>
+      <div class="covers">${covers}</div>
+      <h3>Play a sample</h3>
+      <div class="samples">${samples}</div>
+      <div class="sc-player" hidden><iframe title="SoundCloud player" loading="lazy" allow="autoplay; encrypted-media" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <p class="url feat-link">Scan the QR or open <a href="${esc(f.profile)}" target="_blank" rel="noopener">${esc(host(f.profile))}</a></p>
+    </div>`;
+}
+
 function coreItems(p) {
   const f = (p.features || []).slice(0, 6).map((x) => ({ title: x.title, text: x.text }));
   const extra = [];
+  if (p.featured) extra.push({ title: `Featured artist: ${p.featured.name}`, text: [p.featured.role, p.featured.bio, featuredStatsLine(p.featured)].filter(Boolean).join(' — ') });
   if (!f.length && p.summary) extra.push({ title: 'What it is', text: p.summary });
   if (p.languages?.length) extra.push({ title: 'Built with', text: p.languages.map((l) => `${l.name} ${l.pct}%`).join(' · ') });
   extra.push({ title: 'Momentum', text: `${p.commits30d >= 100 ? '100+' : p.commits30d} commits in the last 30 days · last push ${ago(p.pushed)}.` });
@@ -103,20 +168,34 @@ function coreItems(p) {
 }
 
 function projectSlide(p, i, total) {
-  const el = document.createElement('section'); el.className = 'slide project'; el.setAttribute('aria-label', p.name);
+  const el = document.createElement('section'); el.className = 'slide project' + (p.featured ? ' has-featured' : ''); el.setAttribute('aria-label', p.name);
   el.style.setProperty('--h', hueOf(p.name));
   const items = coreItems(p);
   const weeks = (p.weekly || []).slice(-26); const mx = Math.max(1, ...weeks);
   const langs = p.languages || [];
   const tag = p.description || p.summary || 'Public GitHub project';
+  const repoQr = `<div class="card qrcard">
+      <a class="qr" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="QR code linking to ${esc(p.name)} on GitHub">${p.qr}</a>
+      <p>Scan to open <b>${esc(p.name)}</b><br><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(host(p.url))}</a>
+      ${p.homepage ? `<br><a href="${esc(p.homepage)}" target="_blank" rel="noopener">${esc(host(p.homepage))}</a>` : ''}</p>
+    </div>`;
+  const usualVisual = `<div class="card emblem">${emblem(p.name)}<div class="big">${esc(p.name.length > 18 ? p.name.slice(0, 16) + '…' : p.name)}</div></div>
+    <div class="card"><h3>Languages</h3>
+      ${langs.length ? `<div class="donutwrap">${donut(langs)}<ul class="legend">${langs.slice(0, 5).map((l, k) => `<li><i style="background:${langColor(l.name, k)}"></i>${esc(l.name)}<span>${l.pct}%</span></li>`).join('')}</ul></div><div class="langbar">${langs.map((l, k) => `<i style="width:${l.pct}%;background:${langColor(l.name, k)}"></i>`).join('')}</div>` : '<p class="url">No language data</p>'}
+    </div>
+    <div class="card"><h3>Activity · last ${weeks.length || 0} weeks</h3>
+      ${weeks.length ? `<div class="spark">${weeks.map((w, k) => `<i title="${w} commits" style="height:${Math.max(4, (w / mx) * 100)}%;animation-delay:${k * 25}ms"></i>`).join('')}</div><div class="spark-cap"><span>older</span><span>${weeks.reduce((a, b) => a + b, 0)} commits</span><span>now</span></div>` : `<p class="url">${p.commits30d}${p.commits30d >= 100 ? '+' : ''} commits in 30 days</p>`}
+    </div>
+    ${repoQr}`;
   el.innerHTML = `
   <div class="col">
-    <div class="kicker"><span>Project ${String(i + 1).padStart(2, '0')} / ${total}</span>${p.sources.map((s) => `<span class="pill">${s === 'pinned' ? '📌 pinned' : '⚡ most active'}</span>`).join('')}<span>updated ${ago(p.pushed)}</span></div>
+    <div class="kicker"><span>Project ${String(i + 1).padStart(2, '0')} / ${total}</span>${p.sources.map((s) => `<span class="pill">${s === 'pinned' ? '📌 pinned' : '⚡ most active'}</span>`).join('')}${p.featured ? `<span class="pill">featured: ${esc(p.featured.name)}</span>` : ''}<span>updated ${ago(p.pushed)}</span></div>
     <h1 class="name">${esc(p.name)}</h1>
     <p class="tag">${esc(tag)}</p>
     <div class="linkrow">
       <a class="btn primary" href="${esc(p.url)}" target="_blank" rel="noopener">View repository ↗</a>
       ${p.homepage ? `<a class="btn" href="${esc(p.homepage)}" target="_blank" rel="noopener">Live site ↗</a>` : ''}
+      ${p.featured?.profile ? `<a class="btn" href="${esc(p.featured.profile)}" target="_blank" rel="noopener">${esc(p.featured.name)} on SoundCloud ↗</a>` : ''}
       <span class="url">${esc(host(p.url))}</span>
     </div>
     <div class="swap">
@@ -129,27 +208,18 @@ function projectSlide(p, i, total) {
           <div class="stat"><b data-count="${Math.round(p.sizeKb / 1024)}" data-suf=" MB">0</b><span>Repo size</span></div>
         </div>
         <button class="hint" data-act="open" type="button"><i>＋</i> Click anywhere to reveal ${items.length} core items</button>
+        ${p.featured ? repoQr : ''}
       </div>
       <div class="core">
         <div class="coretitle"><h2>Core items</h2><small>click an item to spotlight it · click the slide to close</small></div>
         ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
         <div class="items">${items.map((it, k) => `<button class="item" style="--i:${k}" type="button" data-item><span class="n">${String(k + 1).padStart(2, '0')}</span><h4>${esc(it.title)}</h4><p>${esc(it.text)}</p></button>`).join('')}</div>
+        ${p.featured ? repoQr : ''}
       </div>
     </div>
   </div>
   <div class="col visual">
-    <div class="card emblem">${emblem(p.name)}<div class="big">${esc(p.name.length > 18 ? p.name.slice(0, 16) + '…' : p.name)}</div></div>
-    <div class="card"><h3>Languages</h3>
-      ${langs.length ? `<div class="donutwrap">${donut(langs)}<ul class="legend">${langs.slice(0, 5).map((l, k) => `<li><i style="background:${langColor(l.name, k)}"></i>${esc(l.name)}<span>${l.pct}%</span></li>`).join('')}</ul></div><div class="langbar">${langs.map((l, k) => `<i style="width:${l.pct}%;background:${langColor(l.name, k)}"></i>`).join('')}</div>` : '<p class="url">No language data</p>'}
-    </div>
-    <div class="card"><h3>Activity · last ${weeks.length || 0} weeks</h3>
-      ${weeks.length ? `<div class="spark">${weeks.map((w, k) => `<i title="${w} commits" style="height:${Math.max(4, (w / mx) * 100)}%;animation-delay:${k * 25}ms"></i>`).join('')}</div><div class="spark-cap"><span>older</span><span>${weeks.reduce((a, b) => a + b, 0)} commits</span><span>now</span></div>` : `<p class="url">${p.commits30d}${p.commits30d >= 100 ? '+' : ''} commits in 30 days</p>`}
-    </div>
-    <div class="card qrcard" style="grid-column:1/-1">
-      <a class="qr" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="QR code linking to ${esc(p.name)} on GitHub">${p.qr}</a>
-      <p>Scan to open <b>${esc(p.name)}</b><br><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(host(p.url))}</a>
-      ${p.homepage ? `<br><a href="${esc(p.homepage)}" target="_blank" rel="noopener">${esc(host(p.homepage))}</a>` : ''}</p>
-    </div>
+    ${p.featured ? featuredPanel(p.featured) : usualVisual}
   </div>`;
   return el;
 }
@@ -218,13 +288,33 @@ function go(i, { instant } = {}) {
 const toggle = (force) => { const s = slides[cur]; if (!s?.classList.contains('project')) return; s.classList.toggle('open', force); if (s.classList.contains('open')) s.querySelectorAll('.item').forEach((x) => x.classList.remove('on')); };
 
 /* ---------- input ---------- */
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sc-play]');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const box = btn.closest('[data-featured]');
+  if (!box) return;
+  box.querySelectorAll('.sample').forEach((b) => b.classList.toggle('on', b === btn));
+  const hold = box.querySelector('.sc-player');
+  const frame = hold.querySelector('iframe');
+  hold.hidden = false;
+  const src = scEmbed(btn.dataset.scPlay);
+  if (frame.src !== src) {
+    frame.title = `SoundCloud player — ${btn.dataset.scTitle || 'VOIDRIDE'}`;
+    frame.src = src;
+  }
+  hold.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}, true);
+
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
   if (g) { e.preventDefault(); closeOverlays(); go(+g.dataset.go); return; }
   if (e.target.closest('a')) return; // real links behave normally
   const it = e.target.closest('[data-item]');
   if (it) { e.stopPropagation(); const on = it.classList.contains('on'); it.parentElement.querySelectorAll('.item').forEach((x) => x.classList.remove('on')); if (!on) it.classList.add('on'); return; }
-  if (e.target.closest('.slide.active.project') && !e.target.closest('.card') ) toggle();
+  if (e.target.closest('.slide.active.project') && !e.target.closest('.card, .featured, [data-sc-play], iframe') ) toggle();
 });
 $('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1);
 const ov = $('#overview'), help = $('#help');

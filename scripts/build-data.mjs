@@ -143,6 +143,91 @@ function qrSvg(url) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="QR code for ${url}"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#0b0f1a"/></svg>`;
 }
 
+
+const FEATURE_DIR = new URL('../config/features/', import.meta.url);
+const SC_OK = /^https:\/\/(soundcloud\.com|w\.soundcloud\.com|i1\.sndcdn\.com|api\.soundcloud\.com)\//i;
+
+async function loadFeatureConfig(repoName) {
+  try {
+    return JSON.parse(await readFile(new URL(`${repoName}.json`, FEATURE_DIR), 'utf8'));
+  } catch (e) {
+    if (e && e.code === 'ENOENT') return null;
+    throw e;
+  }
+}
+
+function parseHydration(html) {
+  const at = html.indexOf('window.__sc_hydration');
+  if (at < 0) throw new Error('SoundCloud hydration not found');
+  const eq = html.indexOf('=', at);
+  let i = eq + 1;
+  while (html[i] && /\s/.test(html[i])) i++;
+  if (html[i] !== '[') throw new Error('SoundCloud hydration is not an array');
+  let depth = 0, inStr = false, esc = false;
+  for (let j = i; j < html.length; j++) {
+    const c = html[j];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === '[') depth++;
+    else if (c === ']') {
+      depth--;
+      if (depth === 0) return JSON.parse(html.slice(i, j + 1));
+    }
+  }
+  throw new Error('SoundCloud hydration truncated');
+}
+
+async function refreshSoundCloudFeature(feat) {
+  const fallback = feat.statsFallback || {};
+  const base = {
+    name: feat.name,
+    role: feat.role || '',
+    bio: scrub(feat.bio || ''),
+    profile: feat.profile,
+    avatar: feat.avatar || '',
+    covers: (feat.covers || []).filter((c) => SC_OK.test(c.url)),
+    samples: (feat.samples || []).filter((c) => SC_OK.test(c.url)),
+    stats: {
+      tracks: fallback.tracks,
+      playlists: fallback.playlists,
+      followers: fallback.followers,
+      following: fallback.following,
+    },
+    asOf: fallback.asOf,
+    statsSource: 'fallback',
+  };
+  if (!feat.profile || !SC_OK.test(feat.profile)) return base;
+  try {
+    const r = await fetch(feat.profile, { headers: { 'User-Agent': 'top-projects-showcase', Accept: 'text/html' } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const html = await r.text();
+    const hydra = parseHydration(html);
+    const user = (hydra.find((x) => x && x.hydratable === 'user') || {}).data;
+    if (!user || typeof user.track_count !== 'number') throw new Error('no public user counts');
+    // Only copy counts that SoundCloud shows on the public profile.
+    // Do not estimate or invent plays / likes received — those are not public totals.
+    base.stats = {
+      tracks: user.track_count,
+      playlists: user.playlist_count,
+      followers: user.followers_count,
+      following: user.followings_count,
+    };
+    base.asOf = new Date().toISOString();
+    base.statsSource = 'live';
+    if (user.username) base.name = String(user.username);
+    console.log('  featured SoundCloud', feat.profile, JSON.stringify(base.stats), base.statsSource);
+  } catch (e) {
+    console.log('  featured SoundCloud fallback:', e.message);
+  }
+  base.qr = qrSvg(feat.profile);
+  return base;
+}
+
 async function main() {
   const user = await api(`/users/${OWNER}`);
   if (!user) throw new Error(`Cannot read user ${OWNER}`);
@@ -225,6 +310,13 @@ async function main() {
       weekly: Array.isArray(weeks) ? weeks.map((w) => w.total) : [],
       sources: sources[name],
     });
+    const featCfg = await loadFeatureConfig(name);
+    if (featCfg && featCfg.featured) {
+      const featured = featCfg.featured.source === 'soundcloud'
+        ? await refreshSoundCloudFeature(featCfg.featured)
+        : { ...featCfg.featured, bio: scrub(featCfg.featured.bio || ''), qr: featCfg.featured.profile ? qrSvg(featCfg.featured.profile) : '', statsSource: 'fallback', asOf: featCfg.featured.statsFallback?.asOf, stats: featCfg.featured.statsFallback };
+      projects[projects.length - 1].featured = featured;
+    }
     console.log('  +', name, sources[name].join('+'), `${commitsBy[name]} commits/30d`);
   }
 

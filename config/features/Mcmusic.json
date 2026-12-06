@@ -1,0 +1,34 @@
+{
+  "featured": {
+    "kind": "artist",
+    "name": "VOIDRIDE",
+    "role": "First DJ using McMusic",
+    "bio": "McVOIDin' the ride. First artist under XEROGRAPHERMEDIA.",
+    "profile": "https://soundcloud.com/ridethevoid",
+    "source": "soundcloud",
+    "avatar": "featured/mcmusic/avatar.webp",
+    "statsFallback": {
+      "asOf": "2026-12-06T11:55:00-08:00",
+      "tracks": 179,
+      "playlists": 34,
+      "followers": 33,
+      "following": 1
+    },
+    "covers": [
+      { "title": "NEON QUARRY", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/neon-quarry", "image": "featured/mcmusic/neon-quarry.webp" },
+      { "title": "ACID REFLEX", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/acid-reflex", "image": "featured/mcmusic/acid-reflex.webp" },
+      { "title": "SERVER FARM RAIN", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/server-farm-rain", "image": "featured/mcmusic/server-farm-rain.webp" },
+      { "title": "VOLTAGE ARC", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/voltage-arc", "image": "featured/mcmusic/voltage-arc.webp" },
+      { "title": "FIBER VOID", "kind": "album", "url": "https://soundcloud.com/ridethevoid/sets/fiber-void", "image": "featured/mcmusic/fiber-void.webp" },
+      { "title": "GHOST FREQUENCY", "kind": "track", "url": "https://soundcloud.com/ridethevoid/v-idride-ghost-frequency", "image": "featured/mcmusic/ghost-frequency.webp" },
+      { "title": "GAMMA HAUNT", "kind": "track", "url": "https://soundcloud.com/ridethevoid/gamma-haunt", "image": "featured/mcmusic/gamma-haunt.webp" },
+      { "title": "COLD CRACK", "kind": "track", "url": "https://soundcloud.com/ridethevoid/cold-crack", "image": "featured/mcmusic/cold-crack.webp" }
+    ],
+    "samples": [
+      { "title": "LEAK STATIC", "url": "https://soundcloud.com/ridethevoid/leak-static", "image": "featured/mcmusic/leak-static.webp" },
+      { "title": "DATA DARK", "url": "https://soundcloud.com/ridethevoid/data-dark", "image": "featured/mcmusic/data-dark.webp" },
+      { "title": "SERVER HUM", "url": "https://soundcloud.com/ridethevoid/server-hum", "image": "featured/mcmusic/server-hum.webp" },
+      { "title": "RED LED", "url": "https://soundcloud.com/ridethevoid/red-led", "image": "featured/mcmusic/red-led.webp" }
+    ]
+  }
+}

@@ -10,6 +10,7 @@ An interactive, click-through slideshow of a GitHub user's **pinned** and **most
    - Pinned repos come first, then the most active repos (commits in the last 30 days).
    - Pinned and active lists are **de-duplicated by repository** — the GitHub repo is the single source of truth (description, topics, languages, README highlights, homepage, stars, last push).
    - Forks, archived repos, private repos and repos whose names suggest credential tooling are skipped.
+   - Optional per-project featured extensions live in `config/features/<RepoName>.json` (VOIDRIDE on McMusic). `build-data.mjs` refreshes public SoundCloud profile counts at build time and falls back to the committed `asOf` snapshot. Total plays and likes are omitted when SoundCloud does not publish them. Covers are committed as optimized WebP; audio uses lazy-loaded official SoundCloud embed players (no audio files in the repo).
    - **Infrastructure and workflow/tooling projects are always hidden.** The rule lives in `config/exclude.json` (explicit names, plus name-token and description/topic heuristics) and is applied in `scripts/build-data.mjs`. The list is then backfilled to 10 with the next most active public art, products, apps, fonts, collections and sites.
    - README text is scrubbed (emails, token/key/address-like strings, IPs) and risky bullet points are dropped.
    - QR codes are pre-generated as inline SVG at build time (bundled MIT-licensed [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator)).

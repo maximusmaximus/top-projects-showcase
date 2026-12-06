@@ -172,3 +172,44 @@ kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:2px
 }
 @media (max-height:640px){.thumbs{display:none}.slide{inset-block:60px 56px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+
+/* featured artist (VOIDRIDE on McMusic, and future per-project features) */
+.slide.has-featured{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.slide.has-featured .col.visual{min-height:0;overflow:auto;padding-right:4px;scrollbar-width:thin}
+.featured{display:flex;flex-direction:column;gap:10px;grid-column:1/-1}
+.feat-head{display:flex;gap:12px;align-items:flex-start;position:sticky;top:0;z-index:2;background:#12182c;margin:-16px -18px 0;padding:14px 18px 10px;border-radius:var(--r) var(--r) 0 0;border-bottom:1px solid var(--line)}
+.feat-id{min-width:0;flex:1}
+.feat-head-qr{width:88px;min-width:88px;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff;padding:0;flex:none;box-shadow:0 8px 24px -10px var(--a);line-height:0;display:block}
+.feat-head-qr svg{width:100%;height:100%;display:block}
+.feat-avatar{width:72px;height:72px;border-radius:18px;object-fit:cover;flex:none;box-shadow:0 8px 30px -10px var(--a);border:1px solid var(--line)}
+.feat-name{margin:2px 0 0;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.feat-role{margin:4px 0 0;color:var(--a);font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.feat-bio{margin:6px 0 0;color:#cfd8f5;font-size:.88rem;line-height:1.4}
+.feat-stats{grid-template-columns:repeat(4,1fr);margin:0}
+.feat-asof{margin:0}
+.covers{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:112px;gap:6px}
+.cover{position:relative;aspect-ratio:auto;height:112px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:block;text-decoration:none;background:#0b0f1a}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.cover:hover img{transform:scale(1.07)}
+.cover span{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 6px;font-size:.62rem;font-weight:700;letter-spacing:.02em;background:linear-gradient(transparent,rgba(4,6,14,.92));text-shadow:0 1px 6px #000;line-height:1.2}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sample{display:flex;flex-direction:row;align-items:center;gap:8px;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:5px 8px 5px 5px;transition:.2s;position:relative}
+.sample img{width:40px;height:40px;aspect-ratio:auto;border-radius:8px;object-fit:cover;flex:none}
+.sample-meta{display:flex;flex-direction:column;min-width:0;flex:1}
+.sample-meta b{font-size:.8rem;letter-spacing:-.01em;line-height:1.2}
+.sample-meta small{color:var(--mute);font-size:.72rem}
+.sample i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--a);color:var(--a);position:static;background:transparent;flex:none;font-size:.75rem}
+.sample:hover,.sample.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
+.sample.on i{background:var(--a);color:#041018}
+.sc-player{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;min-height:120px;flex:none}
+.sc-player[hidden]{display:none}
+.sc-player iframe{display:block;width:100%;height:120px;border:0}
+.feat-qr{margin:0;background:transparent;border:0;padding:4px 0 0;backdrop-filter:none}
+.feat-qr .qr{width:88px;min-width:88px}
+@media (max-width:900px){
+  .slide.has-featured{grid-template-columns:1fr}
+  .covers{grid-template-columns:repeat(4,1fr)}
+  .feat-stats{grid-template-columns:repeat(2,1fr)}
+  .samples{grid-template-columns:1fr}
+  .feat-head-qr{width:72px;min-width:72px}
+}
