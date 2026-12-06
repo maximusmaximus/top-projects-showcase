@@ -38,8 +38,8 @@ jobs:
             site/data/shots.json
             site/data/voidride.json
             site/data/summaries.json
-          key: captures-${{ github.run_id }}
-          restore-keys: captures-
+          key: captures2-${{ github.run_id }}
+          restore-keys: captures2-
 
       - name: Emoji pictures (downloads only the ones not committed yet)
         continue-on-error: true
@@ -99,7 +99,7 @@ jobs:
             site/data/shots.json
             site/data/voidride.json
             site/data/summaries.json
-          key: captures-${{ github.run_id }}
+          key: captures2-${{ github.run_id }}
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

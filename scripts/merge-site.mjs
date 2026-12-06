@@ -31,7 +31,7 @@ for (const p of data.projects) {
   p.siteTitle = s?.siteInfo?.title || '';
   p.features = composeFeatures(p, override, s?.siteInfo || null);
   p.oneLiner = sums.projects?.[p.name]?.line || heuristicLine({ name: p.name, description: p.description, siteDescription: s?.siteInfo?.description });
-  delete p.views; delete p.dismiss; delete p.readmeLinks; delete p.oneLinerOverride;
+  delete p.views; delete p.dismiss; delete p.readmeLinks; delete p.oneLinerOverride; delete p.gpu;
   console.log(`  ${p.name}: ${p.shots ? `${p.shots.source} ${p.shots.views.length} views${p.shots.stale ? ' (previous)' : ''}` : 'no screenshots'}, ${p.features.length} features`);
 }
 data.theme = sums.theme?.text || heuristicTheme(data.projects.map((x) => x.oneLiner));

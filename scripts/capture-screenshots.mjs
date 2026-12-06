@@ -140,7 +140,7 @@ async function shoot(ctx, url, { click, mobile, dismiss = [] } = {}) {
     if (guard.visible > (SET.maxBlurredText || 40)) throw new Error(`too much visible address-like text (${guard.visible}); skipped`);
     if (guard.blurred) await sleep(250);
     const info = mobile ? null : await page.evaluate(INFO_FN).catch(() => null);
-    const png = await page.screenshot({ type: 'png', animations: 'disabled', timeout: 15000 });
+    const png = await page.screenshot({ type: 'png', animations: 'disabled', timeout: 40000 });
     return { png, info, blurred: guard.blurred > 0, final };
   } finally {
     await page.close().catch(() => {});
@@ -231,7 +231,10 @@ async function captureProject(browser, p, outDir) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined, args: ['--disable-dev-shm-usage', '--no-sandbox', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
+  // Only projects marked gpu:true (full-screen WebGL apps) get software-GL Chrome; it slows every other page down.
+  let gpuBrowser = null;
+  const gpuFor = async () => (gpuBrowser ||= await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined, args: ['--disable-dev-shm-usage', '--no-sandbox', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] }));
   const out = { generatedAt: new Date().toISOString(), projects: { ...(prev.projects || {}) } };
   try {
     for (const p of DATA.projects) {
@@ -242,8 +245,9 @@ async function main() {
       const tmpDir = new URL(`site/shots/.tmp-${p.name}/`, ROOT);
       await mkdir(tmpDir, { recursive: true });
       let res = null;
-      try { res = await withTimeout(captureProject(browser, p, tmpDir), SET.projectBudgetMs, p.name); }
+      try { res = await withTimeout(captureProject(p.gpu ? await gpuFor() : browser, p, tmpDir), SET.projectBudgetMs, p.name); }
       catch (e) { console.log(`    ✗ ${e.message}`); }
+      if (res && res.source !== 'live' && prev.projects?.[p.name]?.source === 'live' && prev.projects[p.name].views?.length) { console.log('    ! live capture failed; keeping the previous live screenshots'); res = null; }
       if (res && res.views.length) {
         await mkdir(outDir, { recursive: true });
         for (const f of await readdir(outDir)) await unlink(new URL(f, outDir)).catch(() => {});
@@ -261,7 +265,7 @@ async function main() {
       for (const f of await readdir(tmpDir).catch(() => [])) await unlink(new URL(f, tmpDir)).catch(() => {});
       await import('node:fs/promises').then((fs) => fs.rmdir(tmpDir).catch(() => {}));
     }
-  } finally { await browser.close().catch(() => {}); }
+  } finally { await browser.close().catch(() => {}); if (gpuBrowser) await gpuBrowser.close().catch(() => {}); }
   await writeFile(MANIFEST_URL, JSON.stringify(out, null, 2) + '\n');
   for (const [k, v] of Object.entries(out.projects)) console.log(`  ${k}: ${v.source}${v.stale ? ' (kept previous)' : ''}, ${v.views.length} views`);
 }

@@ -406,7 +406,7 @@ async function main() {
       stars: 0, forks: 0, watchers: 0, openIssues: 0, contributors: 0, totalCommits: 0, deployments: 0, releases: 0,
       latestRelease: null, sizeKb: 0, license: '', created: null, pushed: null, commits30d: 0, readmeWords: 0,
       buildHours: null, readmeImages: [], readmeLinks: [],
-      views: e.views || null, dismiss: e.dismiss || [], sources: ['live-only'],
+      views: e.views || null, dismiss: e.dismiss || [], gpu: !!e.gpu, sources: ['live-only'],
     };
     p.features = composeFeatures(p, { coreItems: e.coreItems, replaceCoreItems: !!(e.coreItems && e.coreItems.length) }, shotsPrev[e.name]?.siteInfo || null);
     projects.push(p);
