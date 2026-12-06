@@ -1,0 +1,31 @@
+{
+  "title": "SAND",
+  "oneLiner": "Nineteen 3D objects rain onto a sand circle",
+  "coreItems": [
+    {
+      "title": "Objects rain down",
+      "text": "Everyday models, like a chair, a skateboard and a fridge, drop onto a sand circle."
+    },
+    {
+      "title": "Move things around",
+      "text": "Drag a model to move it. Hold it still and it bursts into parts."
+    },
+    {
+      "title": "Shake and tilt",
+      "text": "Shake your phone and the pile lifts. Tilt it and gravity follows."
+    },
+    {
+      "title": "More stuff",
+      "text": "A button drops models you have not seen yet."
+    }
+  ],
+  "replaceCoreItems": true,
+  "emoji": [
+    "bricks",
+    "gamepad",
+    "sparkles",
+    "wave"
+  ],
+  "note": "No live site of its own: the README's live example is the PIXELS base project, not SAND, so the link falls back to the public repo. (sand.grok.me belongs to a different app and is not used.)",
+  "noReadmeLinks": true
+}

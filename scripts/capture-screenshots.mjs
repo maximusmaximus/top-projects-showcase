@@ -26,6 +26,7 @@ const isThird = (u) => { try { const h = new URL(u).hostname.toLowerCase(); retu
 const withTimeout = (p, ms, label) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`${label} timed out after ${ms}ms`)), ms))]);
 
 function liveBase(p) {
+  if (p.liveOnly) return /^https:\/\//.test(p.homepage || '') ? { url: p.homepage, how: 'live-only config' } : null;
   if (p.homepage && /^https:\/\//.test(p.homepage)) return { url: p.homepage, how: p.homepageSource || 'homepage' };
   if (p.pagesUrl) return { url: p.pagesUrl, how: 'pages' };
   const link = (p.readmeLinks || []).find((u) => /^https:\/\//.test(u) && !isThird(u));
@@ -119,7 +120,12 @@ async function shoot(ctx, url, { click, mobile, dismiss = [] } = {}) {
       if (await el.isVisible().catch(() => false)) { await el.click({ timeout: 3000 }).catch(() => el.evaluate((n) => n.click()).catch(() => {})); await sleep(700); }
     }
     await page.keyboard.press('Escape').catch(() => {});
-    await sleep(300);
+    await sleep(1200);
+    // Device-pairing pop-ups show a one-time code: never capture them.
+    if (await page.evaluate(() => /connect secondary device|pairing code|scan to take the menu/i.test(document.body.innerText)).catch(() => false)) {
+      await page.mouse.click(8, 400).catch(() => {}); await sleep(1200);
+      if (await page.evaluate(() => /connect secondary device|pairing code|scan to take the menu/i.test(document.body.innerText)).catch(() => false)) throw new Error('device pairing pop-up on page; not captured');
+    }
     if (click) {
       const target = page.locator(click).first();
       try { await target.click({ timeout: 5000 }); }
@@ -201,6 +207,7 @@ async function captureProject(browser, p, outDir) {
     if (views.length) return { source: 'live', sourceUrl: live.url, sourceHow: live.how, views, siteInfo, files };
   }
   // README images
+  if (p.liveOnly) return null; // live-only projects: never fall back to README images or the repo page
   for (const [i, img] of (p.readmeImages || []).slice(0, SET.readmeImageMax).entries()) {
     try {
       const r = await fetch(img, { signal: AbortSignal.timeout(20000) });
@@ -224,13 +231,13 @@ async function captureProject(browser, p, outDir) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined, args: ['--disable-dev-shm-usage', '--no-sandbox', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
   const out = { generatedAt: new Date().toISOString(), projects: { ...(prev.projects || {}) } };
   try {
     for (const p of DATA.projects) {
       if (ONLY.length && !ONLY.includes(p.name)) continue;
       console.log(`• ${p.name}`);
-      try { const c = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); p.views = c.views || p.views; p.dismiss = c.dismiss || p.dismiss; } catch {}
+      if (!p.liveOnly) { try { const c = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); p.views = c.views || p.views; p.dismiss = c.dismiss || p.dismiss; } catch {} }
       const outDir = new URL(`site/shots/${p.name}/`, ROOT);
       const tmpDir = new URL(`site/shots/.tmp-${p.name}/`, ROOT);
       await mkdir(tmpDir, { recursive: true });
@@ -245,7 +252,7 @@ async function main() {
           title: scrub(res.siteInfo.title).slice(0, 120),
           description: scrub(res.siteInfo.description).slice(0, 300),
           sections: res.siteInfo.sections.map((s) => ({ heading: scrub(s.heading), text: scrub(s.text) })).filter((s) => s.heading && s.text),
-        } : (prev.projects?.[p.name]?.siteInfo || null);
+        } : (res.source === 'live' ? (prev.projects?.[p.name]?.siteInfo || null) : null);
         out.projects[p.name] = { source: res.source, sourceUrl: res.sourceUrl, capturedAt: new Date().toISOString(), views: res.views.map((v) => ({ ...v, title: scrub(v.title) })), siteInfo: info };
       } else if (prev.projects?.[p.name]) {
         console.log('    ↺ kept previous screenshots');

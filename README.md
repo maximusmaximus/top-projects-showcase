@@ -41,6 +41,10 @@ The workflow `.github/workflows/pages.yml` runs on every push to `main`, daily a
 - **Links:** only the live product gets a link and QR. No product site? The best public product page (Mcmusic -> VOIDRIDE on SoundCloud), and the repo only if nothing else exists. Every external link opens in a new tab.
 - **One-liner + theme:** `scripts/summarize.mjs` writes `site/data/summaries.json` at build time. Each project gets a short plain line (about 8 words, based only on README, description and live-site meta), and the deck gets a theme made from those lines. Results are cached by a content hash, so a line only changes when the project does. Provider order: optional OpenAI-compatible endpoint (`SUMMARY_API_URL`, `SUMMARY_API_KEY`, `SUMMARY_MODEL`) -> GitHub Models with the Actions `GITHUB_TOKEN` (`models: read`) -> built-in heuristic. Overrides in `config/features/<repo>.json` (`oneLiner`) always win. Every line is checked (word count, buzzwords, jargon, invented numbers) and goes through the privacy check. **Note:** GitHub retired GitHub Models on 2026-07-30; the endpoint now returns a stub, which the script detects and skips, so the heuristic or an override is used instead.
 
+## Live-only projects (private or unreleased work)
+
+`config/live-only.json` lists projects that are featured **from their public live site only** (`name`, `title`, `liveUrl`, `emoji`, optional `oneLiner`, `views`, `coreItems`). The build treats each one as a normal slide, but it never reads the project's repo: no code, README, commits, stats or build hours (those tiles stay hidden), and no repo link. The link and QR are the live URL; screenshots come from the live site's public pages (the same privacy blur and skip rules apply, plus device-pairing pop-ups are never captured); the one-liner comes from the config or the live site's own public text. `scripts/privacy-check.mjs` fails the build if a live-only entry contains any repo reference or repo data, or if its link is not the one in the config. Currently: Drawing and Art Show.
+
 ## Controls
 
 Every project slide has three steps, shown by the 1 / 2 / 3 dots under the title:

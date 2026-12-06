@@ -71,11 +71,11 @@ async function override(name) {
 const out = { version: VERSION, generatedAt: new Date().toISOString(), projects: {}, theme: null };
 for (const p of data.projects) {
   const site = shots.projects?.[p.name]?.siteInfo || {};
-  const readmeText = scrub((await readme(p.name)).slice(0, 4000));
+  const readmeText = p.liveOnly ? '' : scrub((await readme(p.name)).slice(0, 4000)); // live-only projects: the repo is never read
   const sources = [p.description, site.title, site.description, readmeText].filter(Boolean).join('\n');
   const key = hash(`${VERSION}|${p.name}|${sources}`);
   const old = prev.projects?.[p.name];
-  const ov = scrub(await override(p.name));
+  const ov = scrub(p.liveOnly ? (p.oneLinerOverride || '') : await override(p.name));
   let rec;
   if (ov && !checkLine(ov, ov, 14)) rec = { hash: key, line: ov, source: 'override' };
   else if (old && old.hash === key && old.source === 'model') rec = old; // model answers are cached by content hash; plain heuristics are cheap, so they are always recomputed

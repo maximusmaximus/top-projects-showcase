@@ -369,7 +369,7 @@ async function main() {
       readmeWords: readmeText.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length,
       buildHours: hours,
       readmeImages: assets.images,
-      readmeLinks: assets.links,
+      readmeLinks: featCfg.noReadmeLinks ? [] : assets.links,
       views: featCfg.views || null,
       dismiss: featCfg.dismiss || [],
       sources: sources[name],
@@ -382,6 +382,35 @@ async function main() {
     }
     projects.push(p);
     console.log('  +', name, sources[name].join('+'), `${commitsBy[name]} commits/30d`, `${hours.hours}h/${hours.sessions} sessions`, `${p.totalCommits} commits`, home || '(no live site)');
+  }
+
+  // Live-only projects (config/live-only.json): built from the public live URL and config alone.
+  // Nothing is requested from their repository, so there are no stats, build hours or repo links.
+  const LIVE_ONLY = JSON.parse(await readFile(new URL('../config/live-only.json', import.meta.url), 'utf8')).projects || [];
+  for (const e of LIVE_ONLY) {
+    if (!e.name || !/^https:\/\//.test(e.liveUrl || '') || projects.some((x) => x.name === e.name)) { console.log('  ! skipped live-only entry', e.name); continue; }
+    const p = {
+      name: e.name,
+      title: scrub(e.title || ''),
+      liveOnly: true,
+      url: '',
+      homepage: e.liveUrl,
+      homepageSource: 'live-only config',
+      pagesUrl: '',
+      product: { url: e.liveUrl, kind: 'live', label: e.productLabel || '' },
+      productQr: qrSvg(e.liveUrl),
+      emoji: pickEmoji(e.emoji, `${e.name} ${e.tagline || ''}`),
+      description: scrub(e.tagline || ''),
+      oneLinerOverride: e.oneLiner ? scrub(e.oneLiner) : '',
+      summary: '', readmeFeatures: [], topics: [], languages: [],
+      stars: 0, forks: 0, watchers: 0, openIssues: 0, contributors: 0, totalCommits: 0, deployments: 0, releases: 0,
+      latestRelease: null, sizeKb: 0, license: '', created: null, pushed: null, commits30d: 0, readmeWords: 0,
+      buildHours: null, readmeImages: [], readmeLinks: [],
+      views: e.views || null, dismiss: e.dismiss || [], sources: ['live-only'],
+    };
+    p.features = composeFeatures(p, { coreItems: e.coreItems, replaceCoreItems: !!(e.coreItems && e.coreItems.length) }, shotsPrev[e.name]?.siteInfo || null);
+    projects.push(p);
+    console.log('  +', e.name, 'live-only', e.liveUrl);
   }
 
   const profileUrl = user.html_url;

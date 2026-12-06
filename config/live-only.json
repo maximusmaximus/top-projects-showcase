@@ -1,0 +1,41 @@
+{
+  "description": "Live-only projects: featured from their public live site ONLY. The build never reads their repo (no code, README, commits, stats or build hours), so those tiles stay hidden. A slide is built from the live URL, screenshots of the live site's public pages, and the live site's own public text and meta. Add an entry here to feature a private project safely. Fields: name (unique id), title (display name), liveUrl (https), emoji (names from config/emoji.json), optional oneLiner override, optional tagline, views (public pages to capture), dismiss (selectors to close), coreItems (plain highlights taken from the live site's public text), note (where the live URL came from).",
+  "projects": [
+    {
+      "name": "drawing",
+      "title": "Drawing",
+      "liveUrl": "https://drawing.grok.me/",
+      "emoji": ["paint", "artist", "wave", "sparkles"],
+      "oneLiner": "Paint waves on a full-screen moving surface",
+      "tagline": "Full-screen interactive fluid surface. Paint waves, switch presets, layer camera and mic, cast phone-to-wall.",
+      "views": [{ "title": "Home", "path": "/" }],
+      "coreItems": [
+        { "title": "Paint waves", "text": "A full-screen moving surface that you paint on to make waves." },
+        { "title": "Switch looks", "text": "Pick from different presets to change how it moves and looks." },
+        { "title": "Camera and mic", "text": "Mix in your camera and microphone to shape what you see." },
+        { "title": "Show it on a big screen", "text": "Send it from your phone to a wall display." }
+      ],
+      "note": "Live URL found by name: drawing.grok.me is a live app made by @maximusmaximus (its page names Max as creator). Only the live page's public title and description are used."
+    },
+    {
+      "name": "artshow",
+      "title": "Art Show",
+      "liveUrl": "https://artshow.grok.me/",
+      "emoji": ["artist", "paint", "gem", "sparkles"],
+      "oneLiner": "Browse and buy art from Max's art show",
+      "tagline": "Above the MoMA Art Show: original works shown in San Francisco and sold online.",
+      "views": [
+        { "title": "The show", "path": "/" },
+        { "title": "Black and Gold", "path": "/series/black-and-gold.html" },
+        { "title": "Xero Emoji", "path": "/series/xero-emoji-1.html" }
+      ],
+      "coreItems": [
+        { "title": "Series of original works", "text": "Browse the show series by series, from Black and Gold to Mixed Still Life." },
+        { "title": "Shown in San Francisco", "text": "The show was held at the Four Seasons Private Residences San Francisco on November 4, 2026." },
+        { "title": "Books on display", "text": "Emoji Old Masters, Xero Emoji and the Xerographer Specimen Ledger." },
+        { "title": "Hear about the next one", "text": "Join the mailing list to hear about future shows." }
+      ],
+      "note": "Public sales site. Only public pages are captured; the admin and checkout pages and the mailing-list form are never used."
+    }
+  ]
+}

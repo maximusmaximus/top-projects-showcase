@@ -12,9 +12,11 @@ const SUM = new URL('site/data/summaries.json', ROOT);
 const sums = existsSync(SUM) ? JSON.parse(await readFile(SUM, 'utf8')) : { projects: {} };
 const shots = existsSync(S) ? JSON.parse(await readFile(S, 'utf8')) : { projects: {} };
 
+const LIVE = JSON.parse(await readFile(new URL('config/live-only.json', ROOT), 'utf8')).projects || [];
 for (const p of data.projects) {
   let override = {};
-  try { override = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); } catch {}
+  if (p.liveOnly) { const e = LIVE.find((x) => x.name === p.name) || {}; override = { coreItems: e.coreItems || [], replaceCoreItems: !!(e.coreItems && e.coreItems.length) }; }
+  else { try { override = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); } catch {} }
   const s = shots.projects?.[p.name];
   const views = (s?.views || []).filter((v) => existsSync(new URL(`site/${v.image}`, ROOT)));
   p.shots = s && views.length ? {
@@ -29,7 +31,7 @@ for (const p of data.projects) {
   p.siteTitle = s?.siteInfo?.title || '';
   p.features = composeFeatures(p, override, s?.siteInfo || null);
   p.oneLiner = sums.projects?.[p.name]?.line || heuristicLine({ name: p.name, description: p.description, siteDescription: s?.siteInfo?.description });
-  delete p.views; delete p.dismiss; delete p.readmeLinks;
+  delete p.views; delete p.dismiss; delete p.readmeLinks; delete p.oneLinerOverride;
   console.log(`  ${p.name}: ${p.shots ? `${p.shots.source} ${p.shots.views.length} views${p.shots.stale ? ' (previous)' : ''}` : 'no screenshots'}, ${p.features.length} features`);
 }
 data.theme = sums.theme?.text || heuristicTheme(data.projects.map((x) => x.oneLiner));

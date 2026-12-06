@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T22:51:25.539Z",
+  "generatedAt": "2026-12-06T23:24:09.465Z",
   "projects": {
-    "graffiland": {
-      "hash": "7aef63e1c57fcc63",
-      "line": "Paint graffiti on real-world places in 3D",
-      "source": "override"
-    },
     "poa-domains": {
       "hash": "b3b6ed165eb2a3b5",
       "line": "Claim and trade short names and emoji names",
+      "source": "override"
+    },
+    "graffiland": {
+      "hash": "7aef63e1c57fcc63",
+      "line": "Paint graffiti on real-world places in 3D",
       "source": "override"
     },
     "xerographer-fonts": {
@@ -61,10 +61,25 @@
       "hash": "b47623869a47fc00",
       "line": "A club for sharing ideas and building together",
       "source": "override"
+    },
+    "SAND": {
+      "hash": "1d0cf192756c5176",
+      "line": "Nineteen 3D objects rain onto a sand circle",
+      "source": "override"
+    },
+    "drawing": {
+      "hash": "e5e7e62cdea77dbf",
+      "line": "Paint waves on a full-screen moving surface",
+      "source": "override"
+    },
+    "artshow": {
+      "hash": "1ff2cfe5b65f0d9f",
+      "line": "Browse and buy art from Max's art show",
+      "source": "override"
     }
   },
   "theme": {
-    "hash": "c7226bdd68d250a8",
+    "hash": "6a12833bad5e54e0",
     "text": "Creative projects about art, type, games and music",
     "source": "heuristic"
   }

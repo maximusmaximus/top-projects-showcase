@@ -29,7 +29,8 @@
   "include": [
     "poa-logo-bezel-hex",
     "lumen-bath",
-    "AVCLUB"
+    "AVCLUB",
+    "SAND"
   ],
   "nameTokens": [
     "infra",
@@ -85,6 +86,7 @@
   ],
   "always": [
     "lumen-bath",
-    "AVCLUB"
+    "AVCLUB",
+    "SAND"
   ]
 }

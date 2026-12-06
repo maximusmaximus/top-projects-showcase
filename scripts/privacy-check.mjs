@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 const read = (f) => { const u = new URL(`../site/data/${f}`, import.meta.url); return existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : null; };
 const data = read('projects.json');
+const LIVE_OK = JSON.parse(readFileSync(new URL('../config/live-only.json', import.meta.url), 'utf8')).projects || [];
 const shots = read('shots.json') || { projects: {} };
 const vr = read('voidride.json');
 const sums = read('summaries.json');
@@ -36,7 +37,14 @@ if (vr) {
 }
 for (const p of data.projects) {
   for (const v of p.shots?.views || []) if (!SHOT(p.name).test(v.image)) { console.error('privacy-check: unexpected screenshot path', v.image); fail = true; }
-  if (!GH.test(p.url)) { console.error('privacy-check: unexpected url', p.url); fail = true; }
+  if (p.liveOnly) {
+    // live-only (possibly private) projects: nothing from the repo may appear anywhere in the entry
+    const j = JSON.stringify(p);
+    if (/github\.com|githubusercontent|api\.github/i.test(j)) { console.error('privacy-check: repo reference in live-only project', p.name); fail = true; }
+    if (p.url || p.buildHours || p.stars || p.totalCommits || p.readmeWords || p.sizeKb || p.created || p.pushed) { console.error('privacy-check: repo data in live-only project', p.name); fail = true; }
+    if (!LIVE_OK.some((e) => e.name === p.name && e.liveUrl === p.product?.url)) { console.error('privacy-check: live-only product url not from config', p.name); fail = true; }
+    if (p.shots && p.shots.source !== 'live') { console.error('privacy-check: live-only project must use live screenshots only', p.name); fail = true; }
+  } else if (!GH.test(p.url)) { console.error('privacy-check: unexpected url', p.url); fail = true; }
   if (p.homepage && !/^https:\/\//.test(p.homepage)) { console.error('privacy-check: unexpected homepage', p.homepage); fail = true; }
   const f = p.featured;
   if (!f) continue;
