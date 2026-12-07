@@ -1,15 +1,25 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T03:17:32.887Z",
+  "generatedAt": "2026-12-07T21:00:50.498Z",
   "projects": {
     "graffiland": {
       "hash": "7aef63e1c57fcc63",
       "line": "Paint graffiti on real-world places in 3D",
       "source": "override"
     },
-    "poa-domains": {
-      "hash": "3b14a12683d1cb02",
-      "line": "Claim and trade short names and emoji names",
+    "lumen-bath": {
+      "hash": "eb19ebb2a709ef76",
+      "line": "Walk around a room of singing bowls",
+      "source": "override"
+    },
+    "Mcmusic": {
+      "hash": "93dc43cc9f35cf13",
+      "line": "Make music by chatting with an AI",
+      "source": "override"
+    },
+    "music-torus-instrument": {
+      "hash": "4ed17233432a96b7",
+      "line": "Drop shapes into a glass ring and make music",
       "source": "override"
     },
     "xerographer-fonts": {
@@ -17,9 +27,14 @@
       "line": "Over a thousand fonts drawn by Max",
       "source": "override"
     },
-    "xeroemoji": {
-      "hash": "c749acbf3c40ebcf",
-      "line": "A full emoji set in Max's drawing style",
+    "xerographer-publishing": {
+      "hash": "b4ccfd5334d4965e",
+      "line": "All our books, free to download or buy",
+      "source": "override"
+    },
+    "poa-domains": {
+      "hash": "3b14a12683d1cb02",
+      "line": "Claim and trade short names and emoji names",
       "source": "override"
     },
     "max-infeld": {
@@ -27,9 +42,19 @@
       "line": "Max's home page: art, fonts and software",
       "source": "override"
     },
-    "Mcmusic": {
-      "hash": "93dc43cc9f35cf13",
-      "line": "Make music by chatting with an AI",
+    "xeroemoji": {
+      "hash": "c749acbf3c40ebcf",
+      "line": "A full emoji set in Max's drawing style",
+      "source": "override"
+    },
+    "AVCLUB": {
+      "hash": "b47623869a47fc00",
+      "line": "A club for sharing ideas and building together",
+      "source": "override"
+    },
+    "SAND": {
+      "hash": "1d0cf192756c5176",
+      "line": "Nineteen 3D objects rain onto a sand circle",
       "source": "override"
     },
     "poa-dice": {
@@ -47,26 +72,6 @@
       "line": "Make your own tarot deck",
       "source": "override"
     },
-    "lumen-bath": {
-      "hash": "eb19ebb2a709ef76",
-      "line": "Walk around a room of singing bowls",
-      "source": "override"
-    },
-    "AVCLUB": {
-      "hash": "b47623869a47fc00",
-      "line": "A club for sharing ideas and building together",
-      "source": "override"
-    },
-    "SAND": {
-      "hash": "1d0cf192756c5176",
-      "line": "Nineteen 3D objects rain onto a sand circle",
-      "source": "override"
-    },
-    "xerographer-publishing": {
-      "hash": "b4ccfd5334d4965e",
-      "line": "All our books, free to download or buy",
-      "source": "override"
-    },
     "drawing": {
       "hash": "e5e7e62cdea77dbf",
       "line": "Full-screen interactive fluid surface",
@@ -79,8 +84,8 @@
     }
   },
   "theme": {
-    "hash": "c0699ef0b24db90d",
-    "text": "Creative projects about art, type, games and music",
+    "hash": "d6f8415295dc4097",
+    "text": "Creative projects about art, type, music and games",
     "source": "heuristic"
   }
 }

@@ -224,7 +224,7 @@ async function captureProject(browser, p, outDir) {
         }
       }
     } finally { await desk.close().catch(() => {}); }
-    if (views.length && SET.mobile) {
+    if (views.length && SET.mobile && !p.noMobile) {
       const mob = await browser.newContext({ viewport: SET.mobile, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' });
       try {
         const r = await shoot(mob, views[0].url, { mobile: true, dismiss: p.dismiss || [] });
@@ -275,7 +275,7 @@ async function main() {
     for (const p of DATA.projects) {
       if (ONLY.length && !ONLY.includes(p.name)) continue;
       console.log(`• ${p.name}`);
-      if (!p.liveOnly) { try { const c = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); p.views = c.views || p.views; p.dismiss = c.dismiss || p.dismiss; } catch {} }
+      if (!p.liveOnly) { try { const c = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); p.views = c.views || p.views; p.dismiss = c.dismiss || p.dismiss; p.noMobile = !!c.noMobile; } catch {} }
       const outDir = new URL(`site/shots/${p.name}/`, ROOT);
       const tmpDir = new URL(`site/shots/.tmp-${p.name}/`, ROOT);
       await mkdir(tmpDir, { recursive: true });

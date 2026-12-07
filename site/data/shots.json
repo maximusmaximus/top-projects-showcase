@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T03:10:32.478Z",
+  "generatedAt": "2026-12-07T20:57:30.427Z",
   "projects": {
     "graffiland": {
       "source": "live",
@@ -811,6 +811,34 @@
             "text": "Public-domain paintings remade as emoji mosaics, with works by Van Gogh, Hokusai and Vermeer alongside Monet and Renoir. A 440-page hardcover of full-page plates, each one built entirely from emoji."
           }
         ]
+      }
+    },
+    "music-torus-instrument": {
+      "source": "live",
+      "sourceUrl": "https://torus.grok.me/",
+      "capturedAt": "2026-12-07T20:57:50.818Z",
+      "views": [
+        {
+          "title": "The instrument",
+          "url": "https://torus.grok.me/",
+          "image": "shots/music-torus-instrument/the-instrument-desktop.webp",
+          "device": "desktop",
+          "kind": "live",
+          "blurred": false
+        },
+        {
+          "title": "Repo cover",
+          "url": "https://github.com/maximusmaximus/music-torus-instrument",
+          "image": "shots/music-torus-instrument/repo-cover.webp",
+          "device": "image",
+          "kind": "cover",
+          "blurred": false
+        }
+      ],
+      "siteInfo": {
+        "title": "Torus",
+        "description": "A gyroscope instrument on the musical torus. Four objects ride the surface and sound the notes they cross.",
+        "sections": []
       }
     }
   }

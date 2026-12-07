@@ -1,0 +1,39 @@
+{
+  "title": "Music Torus Instrument",
+  "oneLiner": "Drop shapes into a glass ring and make music",
+  "coreItems": [
+    {
+      "title": "Shapes that sing",
+      "text": "Turn a shape on and it drops into the glass ring. The note follows it as it moves."
+    },
+    {
+      "title": "Three voices",
+      "text": "Each shape can sound like a singing bowl, a mallet or air."
+    },
+    {
+      "title": "Tilt to change gravity",
+      "text": "Tilt the ring and the shapes roll to follow gravity."
+    },
+    {
+      "title": "Pair your phone",
+      "text": "A paired phone stays quiet, and only the screen it joined makes sound."
+    }
+  ],
+  "replaceCoreItems": true,
+  "live": "https://torus.grok.me/",
+  "productLabel": "Play the instrument",
+  "views": [
+    {
+      "title": "The instrument",
+      "path": "/"
+    }
+  ],
+  "emoji": [
+    "keys",
+    "note",
+    "crystal-ball",
+    "glow-star"
+  ],
+  "noMobile": true,
+  "note": "Live site https://torus.grok.me/ is the instrument itself: its page links to maximusmaximus/music-torus-instrument and secret-pattern-music, and the site text matches the README. The mobile view only shows a phone-pairing prompt, so it is skipped."
+}
