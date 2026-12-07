@@ -18,13 +18,19 @@ for (const p of data.projects) {
   if (p.liveOnly) { const e = LIVE.find((x) => x.name === p.name) || {}; override = { coreItems: e.coreItems || [], replaceCoreItems: !!(e.coreItems && e.coreItems.length) }; }
   else { try { override = JSON.parse(await readFile(new URL(`config/features/${p.name}.json`, ROOT), 'utf8')); } catch {} }
   const s = shots.projects?.[p.name];
-  const views = (s?.views || []).filter((v) => existsSync(new URL(`site/${v.image}`, ROOT)));
+  // Order is enforced here for every project: working live-app views first (desktop before mobile), repo cover shots last.
+  // Live-only projects never show a repo cover. Old manifests without `kind` are classified by device/url.
+  const kindOf = (v) => v.kind || (v.device === 'image' || /^https:\/\/github\.com\//.test(v.url || '') ? 'cover' : 'live');
+  const rank = (v) => (kindOf(v) === 'cover' ? 2 : v.device === 'mobile' ? 1 : 0);
+  const views = (s?.views || []).filter((v) => existsSync(new URL(`site/${v.image}`, ROOT)))
+    .filter((v) => !(p.liveOnly && kindOf(v) === 'cover'))
+    .map((v, k) => ({ v, k })).sort((a, b) => rank(a.v) - rank(b.v) || a.k - b.k).map((x) => ({ ...x.v, kind: kindOf(x.v) }));
   p.shots = s && views.length ? {
     source: s.source,
     sourceUrl: s.sourceUrl,
     capturedAt: s.capturedAt,
     stale: !!s.stale,
-    views: views.map((v) => ({ title: scrub(v.title), url: v.url, image: v.image, device: v.device, blurred: !!v.blurred })),
+    views: views.map((v) => ({ title: scrub(v.title), url: v.url, image: v.image, device: v.device, kind: v.kind, blurred: !!v.blurred })),
   } : null;
   p.readmeFeatures = (p.readmeFeatures || []).filter((f) => !LOCALPATH.test(`${f.title} ${f.text}`));
   if (LOCALPATH.test(p.summary || '')) p.summary = '';
@@ -34,6 +40,16 @@ for (const p of data.projects) {
   delete p.views; delete p.dismiss; delete p.readmeLinks; delete p.oneLinerOverride; delete p.gpu;
   console.log(`  ${p.name}: ${p.shots ? `${p.shots.source} ${p.shots.views.length} views${p.shots.stale ? ' (previous)' : ''}` : 'no screenshots'}, ${p.features.length} features`);
 }
+// Overall numbers for the title slide, recomputed every build. Live-only projects have no commit data, so they add nothing to hours or updates.
+const real = data.projects.filter((x) => !x.liveOnly);
+data.totals = {
+  projects: data.projects.length,
+  hours: Math.round(real.reduce((a, x) => a + (x.buildHours?.hours > 0 ? x.buildHours.hours : 0), 0) * 10) / 10,
+  hoursProjects: real.filter((x) => x.buildHours?.hours > 0).length,
+  updates: real.reduce((a, x) => a + (x.totalCommits > 0 ? x.totalCommits : 0), 0),
+  screenshots: data.projects.reduce((a, x) => a + (x.shots?.views?.length || 0), 0),
+  liveSites: data.projects.filter((x) => x.product && x.product.kind !== 'repo').length,
+};
 data.theme = sums.theme?.text || heuristicTheme(data.projects.map((x) => x.oneLiner));
 data.shotsGeneratedAt = shots.generatedAt || null;
 await writeFile(P, JSON.stringify(data, null, 2) + '\n');

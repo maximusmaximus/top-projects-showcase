@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails the build if generated data looks like it contains secrets, emails or wallet-like strings.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 const read = (f) => { const u = new URL(`../site/data/${f}`, import.meta.url); return existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : null; };
 const data = read('projects.json');
 const LIVE_OK = JSON.parse(readFileSync(new URL('../config/live-only.json', import.meta.url), 'utf8')).projects || [];
@@ -36,6 +36,10 @@ if (vr) {
   for (const t of vr.topTracks || []) if (!SC.test(t.url) || (t.art && !SC.test(t.art))) { console.error('privacy-check: unexpected top track url'); fail = true; }
 }
 for (const p of data.projects) {
+  const vs = p.shots?.views || [];
+  const firstCover = vs.findIndex((v) => v.kind === 'cover');
+  if (firstCover >= 0 && vs.slice(firstCover).some((v) => v.kind !== 'cover')) { console.error('privacy-check: live views must come before the repo cover for', p.name); fail = true; }
+  if (p.liveOnly && vs.some((v) => v.kind === 'cover')) { console.error('privacy-check: live-only project has a repo cover', p.name); fail = true; }
   for (const v of p.shots?.views || []) if (!SHOT(p.name).test(v.image)) { console.error('privacy-check: unexpected screenshot path', v.image); fail = true; }
   if (p.liveOnly) {
     // live-only (possibly private) projects: nothing from the repo may appear anywhere in the entry
@@ -55,6 +59,17 @@ for (const p of data.projects) {
   const imgs = [f.avatar, ...(f.covers || []).map((c) => c.image), ...(f.samples || []).map((c) => c.image), ...(f.topTracks || []).map((c) => c.art)];
   for (const img of imgs) {
     if (img && !REL.test(img) && !SC.test(img)) { console.error('privacy-check: unexpected featured image', img); fail = true; }
+  }
+}
+// logo wordmark fonts: subset files only, nothing personal in the manifest
+{
+  const lg = JSON.parse(readFileSync(new URL('../site/fonts/logo/logos.json', import.meta.url), 'utf8'));
+  if ((lg.fonts || []).length !== 10) { console.error('privacy-check: expected 10 logo fonts'); fail = true; }
+  for (const f of lg.fonts || []) {
+    const u = new URL(`../site/${f.file}`, import.meta.url);
+    if (!/^fonts\/logo\/[a-z0-9-]+\.woff2$/.test(f.file) || !existsSync(u) || statSync(u).size > 90000) { console.error('privacy-check: bad logo font', f.file); fail = true; }
+    if (/@|mailto|http/i.test(JSON.stringify(f))) { console.error('privacy-check: personal data in logo manifest', f.name); fail = true; }
+    if (!/^[A-Z' \u2019]+$/.test(f.text)) { console.error('privacy-check: logo text must be the wordmark only', f.name); fail = true; }
   }
 }
 // generated text: plain one-liners and the deck theme

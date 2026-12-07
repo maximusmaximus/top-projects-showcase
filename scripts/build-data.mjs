@@ -11,7 +11,7 @@ const SETTINGS = JSON.parse(await readFile(new URL('../config/settings.json', im
 
 const OWNER = process.env.SHOWCASE_OWNER || process.env.GITHUB_REPOSITORY_OWNER || 'maximusmaximus';
 const SELF = (process.env.GITHUB_REPOSITORY || '').split('/')[1] || 'top-projects-showcase';
-const MAX = Number(process.env.SHOWCASE_MAX || 10);
+const MAX = Number(process.env.SHOWCASE_MAX || SETTINGS.selection?.max || 10);
 const WINDOW_DAYS = 30;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 // Repos whose names suggest credentials/secrets tooling are never featured, even though they are public.
@@ -413,14 +413,25 @@ async function main() {
     console.log('  +', e.name, 'live-only', e.liveUrl);
   }
 
+  // Stable share slugs: config slug, else the lowercase repo name. Unique, URL-safe, never derived from changing data.
+  const RESERVED = new Set(['intro', 'end', '']);
+  const slugify = (x) => String(x).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const usedSlugs = new Set(RESERVED);
+  for (const p of projects) {
+    const cfgSlug = p.liveOnly ? (LIVE_ONLY.find((x) => x.name === p.name) || {}).slug : (await loadFeatureConfig(p.name) || {}).slug;
+    let sl = slugify(cfgSlug || p.name) || 'project', n = 2; const base = sl;
+    while (usedSlugs.has(sl)) sl = `${base}-${n++}`;
+    usedSlugs.add(sl); p.slug = sl;
+  }
+
   const profileUrl = user.html_url;
   const slug = (process.env.GITHUB_REPOSITORY || '').split('/');
   const deckUrl = slug.length === 2 ? `https://${slug[0].toLowerCase()}.github.io/${slug[1]}/` : SETTINGS.deck.pagesUrl;
   const out = {
     generatedAt: new Date().toISOString(),
     owner: { login: user.login, name: user.name || user.login, url: profileUrl, avatar: user.avatar_url, publicRepos: user.public_repos },
-    deck: { url: deckUrl, qr: qrSvg(deckUrl), homeUrl: SETTINGS.deck.homeUrl, homeLabel: SETTINGS.deck.homeLabel, homeQr: qrSvg(SETTINGS.deck.homeUrl), emoji: EMOJI.deck.filter((n) => EMOJI.codes[n]).map((n) => ({ name: n, code: EMOJI.codes[n] })), attribution: EMOJI.attribution },
-    selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, hidden, buildHours: SETTINGS.buildHours, note: 'Pinned repos first, then most active public art, products, apps, fonts, collections and sites. Infrastructure and workflow/tooling are hidden (config/exclude.json + heuristics). The GitHub repo is the single source of truth.' },
+    deck: { share: pickEmoji(['link'])[0] || null, url: deckUrl, qr: qrSvg(deckUrl), homeUrl: SETTINGS.deck.homeUrl, homeLabel: SETTINGS.deck.homeLabel, homeQr: qrSvg(SETTINGS.deck.homeUrl), emoji: EMOJI.deck.filter((n) => EMOJI.codes[n]).map((n) => ({ name: n, code: EMOJI.codes[n] })), attribution: EMOJI.attribution },
+    selection: { pinnedFound: pins, windowDays: WINDOW_DAYS, deduped: dupes, hiddenCount: hidden.length, buildHours: SETTINGS.buildHours, note: 'Pinned repos first, then most active public art, products, apps, fonts, collections and sites. Infrastructure and workflow/tooling are hidden (config/exclude.json + heuristics). The GitHub repo is the single source of truth.' },
     projects,
   };
   await mkdir(new URL('../site/data/', import.meta.url), { recursive: true });

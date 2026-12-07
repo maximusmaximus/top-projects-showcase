@@ -45,6 +45,19 @@ The workflow `.github/workflows/pages.yml` runs on every push to `main`, daily a
 
 `config/live-only.json` lists projects that are featured **from their public live site only** (`name`, `title`, `liveUrl`, `emoji`, optional `oneLiner`, `views`, `coreItems`). The build treats each one as a normal slide, but it never reads the project's repo: no code, README, commits, stats or build hours (those tiles stay hidden), and no repo link. The link and QR are the live URL; screenshots come from the live site's public pages (the same privacy blur and skip rules apply, plus device-pairing pop-ups are never captured); the one-liner comes from the config or the live site's own public text. `scripts/privacy-check.mjs` fails the build if a live-only entry contains any repo reference or repo data, or if its link is not the one in the config. Currently: Drawing and Art Show.
 
+## Share links
+
+Every slide has a stable link: `#<slug>`, for example `…/top-projects-showcase/#graffiland`. The step inside a slide can be added: `#graffiland/highlights` or `#graffiland/screens`. The slug is `slug` in the project's feature config, else the lowercase repo name (live-only projects: `slug` in `config/live-only.json`), and is written into `site/data/projects.json` at build time. The intro slide has no hash (or `#intro`); the closing slide is `#end`. Hash links need no server support, so they work on GitHub Pages as they are. Moving between slides updates the address bar (back and forward work) and the page title and link-preview tags. The **Share** button at the top right uses the phone or desktop share sheet when there is one, and otherwise copies the link and shows "Link copied". Old `#/3` style links still work.
+
+## Round 4 notes
+
+- **Hidden:** Conjure (`config/exclude.json`). The most-active slots are now `selection.max` in `config/settings.json` (9), so hiding one project does not pull an unreviewed repo in as its replacement.
+- **Always shown:** `xerographer-publishing` (the books site, live Pages link and QR).
+- **Home stats:** `data.totals` is computed on every build in `scripts/merge-site.mjs` (projects shown, hours spent building summed from the commit-based hours, updates made, screenshots). Live-only projects have no commit data and add nothing to hours or updates. Zero values are hidden.
+- **Screenshot order:** enforced in code for every slide, not by hand. `scripts/merge-site.mjs` sorts the views (working live app first, desktop before mobile, then the repo cover last) and `scripts/privacy-check.mjs` fails the build if a repo cover ever comes before a live view or appears on a live-only project. The capture adds the repo cover after the live views: the first README image, else GitHub's preview card, else a screenshot of the public repo page.
+- **Wordmark:** the top-left logo is `MAX’S PROJECTS` in one of 10 Xerographer fonts (`site/fonts/logo/`, built by `scripts/subset-logo-fonts.py`, glyph-subset WOFF2 with the font metadata cut to IDs 1, 2, 4 and 6 so no email is embedded). A random one is picked on load (never the same as last time, kept in `sessionStorage`). Clicking the logo goes home and swaps to a new one with a quick flip; reduced motion swaps instantly.
+- **Headers:** slightly 3D (stacked drop-shadows with a moving shine inside the letters). No motion with reduced-motion on.
+
 ## Controls
 
 Every project slide has three steps, shown by the 1 / 2 / 3 dots under the title:

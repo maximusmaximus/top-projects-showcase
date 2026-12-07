@@ -23,7 +23,7 @@
     "gotoTimeoutMs": 30000,
     "idleTimeoutMs": 10000,
     "settleMs": 2500,
-    "projectBudgetMs": 150000,
+    "projectBudgetMs": 200000,
     "skipPathPattern": "(login|signin|sign-in|signup|sign-up|auth|account|admin|wallet|logout|settings|profile|checkout|cart|dashboard|oauth|\\.(pdf|zip|json|txt|xml)$)",
     "webpQuality": 76,
     "outputWidth": 1280,
@@ -68,5 +68,9 @@
     "maxWords": 10,
     "model": "openai/gpt-4.1-mini",
     "promptVersion": 1
+  },
+  "selection": {
+    "max": 9,
+    "note": "Pinned plus most-active repos, up to this many (the always-show projects are added on top). Lowered from 10 to 9 when Conjure was hidden, so no unreviewed repo slides in as its replacement."
   }
 }

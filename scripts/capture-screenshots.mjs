@@ -122,7 +122,7 @@ async function shoot(ctx, url, { click, mobile, dismiss = [] } = {}) {
     await page.keyboard.press('Escape').catch(() => {});
     await sleep(1200);
     // Device-pairing pop-ups show a one-time code: never capture them.
-    if (await page.evaluate(() => /connect secondary device|pairing code|scan to take the menu/i.test(document.body.innerText)).catch(() => false)) {
+    if (!/(^|\.)github\.com$/.test(new URL(page.url()).hostname) && await page.evaluate(() => /connect secondary device|pairing code|scan to take the menu/i.test(document.body.innerText)).catch(() => false)) {
       await page.mouse.click(8, 400).catch(() => {}); await sleep(1200);
       if (await page.evaluate(() => /connect secondary device|pairing code|scan to take the menu/i.test(document.body.innerText)).catch(() => false)) throw new Error('device pairing pop-up on page; not captured');
     }
@@ -165,12 +165,41 @@ function pickNavViews(base, links, max) {
   return out;
 }
 
+const COVERS = new Map(); // project -> pending repo cover, so it can still be added when the live capture runs out of time
 async function captureProject(browser, p, outDir) {
   const files = [];
   const views = [];
   let siteInfo = null;
   const save = async (name, png, width) => { const f = `${name}.webp`; await writeFile(new URL(f, outDir), await toWebp(png, width)); files.push(f); return `shots/${p.name}/${f}`; };
   const live = liveBase(p);
+  // The repo cover (public repos only; never for live-only projects): first README image, else GitHub's preview card, else the public repo page.
+  const makeCover = async () => {
+    if (p.liveOnly) return null;
+    const mk = (image, blurred = false) => ({ title: 'Repo cover', url: p.url, image, device: 'image', kind: 'cover', blurred });
+    for (const im of (p.readmeImages || []).slice(0, SET.readmeImageMax || 3)) {
+      try {
+        const r = await fetch(typeof im === 'string' ? im : im.url, { signal: AbortSignal.timeout(20000) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const buf = Buffer.from(await r.arrayBuffer());
+        const meta = await sharp(buf).metadata();
+        if ((meta.width || 0) < 400 || (meta.height || 0) < 200) continue;
+        return mk(await save('repo-cover', buf));
+      } catch (e) { console.log(`    ✗ repo cover (README image): ${e.message}`); }
+    }
+    try {
+      const r = await fetch(`https://opengraph.githubassets.com/1/${OWNER}/${p.name}`, { signal: AbortSignal.timeout(25000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (((await sharp(buf).metadata()).width || 0) < 400) throw new Error('too small');
+      return mk(await save('repo-cover', buf));
+    } catch (e) { console.log(`    ✗ repo cover (preview card): ${e.message}`); }
+    const gh = await browser.newContext({ viewport: SET.desktop, colorScheme: 'dark', serviceWorkers: 'block' });
+    try { const r = await shoot(gh, `https://github.com/${OWNER}/${p.name}`); return mk(await save('repo-cover', r.png), r.blurred); }
+    catch (e) { console.log(`    ✗ repo cover (repo page): ${e.message.split('\n')[0]}`); return null; }
+    finally { await gh.close().catch(() => {}); }
+  };
+  const coverP = makeCover().catch(() => null);
+  COVERS.set(p.name, coverP);
   if (live) {
     const desk = await browser.newContext({ viewport: SET.desktop, deviceScaleFactor: 1, colorScheme: 'dark', locale: 'en-US', userAgent: undefined, serviceWorkers: 'block' });
     try {
@@ -181,7 +210,7 @@ async function captureProject(browser, p, outDir) {
         try {
           const r = await shoot(desk, v.url, { click: v.click, dismiss: p.dismiss || [] });
           if (!siteInfo && r.info) siteInfo = r.info;
-          views.push({ title: v.title, url: v.url, image: await save(`${slug(v.title)}-desktop`, r.png), device: 'desktop', blurred: r.blurred });
+          views.push({ title: v.title, url: v.url, image: await save(`${slug(v.title)}-desktop`, r.png), device: 'desktop', kind: 'live', blurred: r.blurred });
           console.log(`    ✓ ${v.title} ${v.url}${r.blurred ? ' (blurred)' : ''}`);
         } catch (e) { console.log(`    ✗ ${v.title} ${v.url}: ${e.message.split('\n')[0]}`); }
       }
@@ -189,7 +218,7 @@ async function captureProject(browser, p, outDir) {
         for (const v of pickNavViews(live.url, siteInfo.links, SET.maxViews - views.length)) {
           try {
             const r = await shoot(desk, v.url, { dismiss: p.dismiss || [] });
-            views.push({ title: v.title, url: v.url, image: await save(`${slug(v.title)}-desktop`, r.png), device: 'desktop', blurred: r.blurred });
+            views.push({ title: v.title, url: v.url, image: await save(`${slug(v.title)}-desktop`, r.png), device: 'desktop', kind: 'live', blurred: r.blurred });
             console.log(`    ✓ nav ${v.title} ${v.url}`);
           } catch (e) { console.log(`    ✗ nav ${v.url}: ${e.message.split('\n')[0]}`); }
         }
@@ -199,23 +228,29 @@ async function captureProject(browser, p, outDir) {
       const mob = await browser.newContext({ viewport: SET.mobile, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' });
       try {
         const r = await shoot(mob, views[0].url, { mobile: true, dismiss: p.dismiss || [] });
-        views.push({ title: `${views[0].title} (mobile)`, url: views[0].url, image: await save('landing-mobile', r.png, 520), device: 'mobile', blurred: r.blurred });
+        views.push({ title: `${views[0].title} (mobile)`, url: views[0].url, image: await save('landing-mobile', r.png, 520), device: 'mobile', kind: 'live', blurred: r.blurred });
         console.log('    ✓ mobile');
       } catch (e) { console.log(`    ✗ mobile: ${e.message.split('\n')[0]}`); }
       finally { await mob.close().catch(() => {}); }
+    }
+    // Views of the working app come first; the repo cover (made in parallel, see makeCover) always goes last.
+    if (views.length && !p.liveOnly) {
+      const cv = await coverP;
+      if (cv) { views.push(cv); console.log('    ✓ repo cover (after the live views)'); } else console.log('    ✗ no repo cover');
     }
     if (views.length) return { source: 'live', sourceUrl: live.url, sourceHow: live.how, views, siteInfo, files };
   }
   // README images
   if (p.liveOnly) return null; // live-only projects: never fall back to README images or the repo page
-  for (const [i, img] of (p.readmeImages || []).slice(0, SET.readmeImageMax).entries()) {
+  for (const [i, im] of (p.readmeImages || []).slice(0, SET.readmeImageMax).entries()) {
+    const img = typeof im === 'string' ? im : im.url;
     try {
       const r = await fetch(img, { signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const buf = Buffer.from(await r.arrayBuffer());
       const meta = await sharp(buf).metadata();
       if ((meta.width || 0) < 300) continue;
-      views.push({ title: `From the README ${i + 1}`, url: p.url, image: await save(`readme-${i + 1}`, buf), device: 'image', blurred: false });
+      views.push({ title: `From the README ${i + 1}`, url: p.url, image: await save(`readme-${i + 1}`, buf), device: 'image', kind: 'cover', blurred: false });
     } catch (e) { console.log(`    ✗ readme image: ${e.message}`); }
   }
   if (views.length) return { source: 'readme', sourceUrl: p.url, views, siteInfo, files };
@@ -223,7 +258,7 @@ async function captureProject(browser, p, outDir) {
   const gh = await browser.newContext({ viewport: SET.desktop, colorScheme: 'dark', serviceWorkers: 'block' });
   try {
     const r = await shoot(gh, `https://github.com/${OWNER}/${p.name}`);
-    views.push({ title: 'Repository', url: p.url, image: await save('github-desktop', r.png), device: 'desktop', blurred: r.blurred });
+    views.push({ title: 'Repository', url: p.url, image: await save('github-desktop', r.png), device: 'desktop', kind: 'cover', blurred: r.blurred });
     return { source: 'github', sourceUrl: p.url, views, siteInfo: null, files };
   } catch (e) { console.log(`    ✗ github page: ${e.message.split('\n')[0]}`); }
   finally { await gh.close().catch(() => {}); }
@@ -261,6 +296,19 @@ async function main() {
       } else if (prev.projects?.[p.name]) {
         console.log('    ↺ kept previous screenshots');
         out.projects[p.name] = { ...prev.projects[p.name], stale: true };
+        // The live capture ran out of time, but the repo cover was made in parallel: add it after the kept live views.
+        const kept = out.projects[p.name];
+        if (!p.liveOnly && !kept.views.some((v) => v.kind === 'cover' || v.device === 'image')) {
+          const cv = await Promise.race([COVERS.get(p.name) || null, sleep(20000).then(() => null)]);
+          if (cv) {
+            try {
+              await mkdir(outDir, { recursive: true });
+              await writeFile(new URL('repo-cover.webp', outDir), await readFile(new URL('repo-cover.webp', tmpDir)));
+              kept.views = [...kept.views, { ...cv, title: scrub(cv.title) }];
+              console.log('    ✓ repo cover added to the kept live views');
+            } catch (e) { console.log(`    ✗ repo cover: ${e.message}`); }
+          }
+        }
       }
       for (const f of await readdir(tmpDir).catch(() => [])) await unlink(new URL(f, tmpDir)).catch(() => {});
       await import('node:fs/promises').then((fs) => fs.rmdir(tmpDir).catch(() => {}));

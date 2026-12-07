@@ -1,5 +1,5 @@
 {
-  "description": "Live-only projects: featured from their public live site ONLY. The build never reads their repo (no code, README, commits, stats or build hours), so those tiles stay hidden. A slide is built from the live URL, screenshots of the live site's public pages, and the live site's own public text and meta. Add an entry here to feature a private project safely. Fields: name (unique id), title (display name), liveUrl (https), emoji (names from config/emoji.json), optional oneLiner override, optional tagline, views (public pages to capture), dismiss (selectors to close), coreItems (plain highlights taken from the live site's public text), note (where the live URL came from).",
+  "description": "Live-only projects: featured from their public live site ONLY. The build never reads their repo (no code, README, commits, stats or build hours), so those tiles stay hidden. A slide is built from the live URL, screenshots of the live site's public pages, and the live site's own public text and meta. Add an entry here to feature a private project safely. Fields: name (unique id), title (display name), liveUrl (https), emoji (names from config/emoji.json), optional oneLiner override, optional tagline, views (public pages to capture), dismiss (selectors to close), coreItems (plain highlights taken from the live site's public text), note (where the live URL came from). Optional slug sets the share URL (#slug); default is the lowercase name.",
   "projects": [
     {
       "name": "drawing",
@@ -84,7 +84,8 @@
           "text": "Join the mailing list to hear about future shows."
         }
       ],
-      "note": "Public sales site. Only public pages are captured; the admin and checkout pages and the mailing-list form are never used."
+      "note": "Public sales site. Only public pages are captured; the admin and checkout pages and the mailing-list form are never used.",
+      "slug": "art-show"
     }
   ]
 }

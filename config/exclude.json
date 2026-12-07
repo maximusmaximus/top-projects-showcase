@@ -24,13 +24,15 @@
     "flickrtag",
     "artisan-automata",
     "hermes-video",
-    "consulting-site-best-practices"
+    "consulting-site-best-practices",
+    "conjure"
   ],
   "include": [
     "poa-logo-bezel-hex",
     "lumen-bath",
     "AVCLUB",
-    "SAND"
+    "SAND",
+    "xerographer-publishing"
   ],
   "nameTokens": [
     "infra",
@@ -87,6 +89,7 @@
   "always": [
     "lumen-bath",
     "AVCLUB",
-    "SAND"
+    "SAND",
+    "xerographer-publishing"
   ]
 }

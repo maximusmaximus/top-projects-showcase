@@ -1,0 +1,37 @@
+{
+  "title": "Xerographer Publishing",
+  "oneLiner": "All our books, free to download or buy",
+  "coreItems": [
+    {
+      "title": "Specimen Ledger",
+      "text": "The whole Xerographer Fonts library in one 530-page book."
+    },
+    {
+      "title": "Xero Emoji guide",
+      "text": "A picture book and treasure hunt through the Xero Emoji set."
+    },
+    {
+      "title": "Emoji Old Masters",
+      "text": "Famous paintings remade as emoji mosaics."
+    },
+    {
+      "title": "Free or printed",
+      "text": "Download each book as a free PDF, or buy a printed hardcover."
+    }
+  ],
+  "replaceCoreItems": true,
+  "live": "https://maximusmaximus.github.io/xerographer-publishing/",
+  "productLabel": "See the books",
+  "views": [
+    {
+      "title": "The books",
+      "path": "/"
+    }
+  ],
+  "emoji": [
+    "book",
+    "scroll",
+    "caps",
+    "sparkles"
+  ]
+}

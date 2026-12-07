@@ -16,6 +16,7 @@
     "drum": "1f941", "search": "1f50d"
   },
   "rules": [
+    { "match": "publishing", "emoji": ["book", "scroll", "caps", "sparkles"] },
     { "match": "spray|graffiti|voxel|\\bland\\b", "emoji": ["paint", "pin", "city", "sparkles"] },
     { "match": "domain|deed|naming", "emoji": ["globe", "link", "house", "star"] },
     { "match": "font|typeface|type foundry", "emoji": ["abc", "caps", "book", "sparkles"] },
