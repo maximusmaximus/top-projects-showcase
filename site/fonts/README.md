@@ -15,3 +15,7 @@ pyftsubset <font>.ttf --unicodes="U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018-2
 ```
 
 Body text uses the system sans-serif stack on purpose.
+
+| File | Face | Used for |
+| --- | --- | --- |
+| `OpenSans-Bold.woff2` | Open Sans Bold (700), SIL Open Font License 1.1 (`OFL-OpenSans.txt`) | project-name list items: title-slide tiles, end-slide list, All-projects grid, thumbnail strip. Self-hosted; no Google Fonts CDN. |

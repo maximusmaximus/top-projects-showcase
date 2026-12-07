@@ -431,3 +431,12 @@ a.brandlink:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 @keyframes wmpop{from{transform:translateY(7px) scale(.8)}to{transform:none}}
 a.brandlink:hover .wordmark{transform:translateY(-1px) scale(1.04)}
 @media (prefers-reduced-motion:reduce){.wordmark{animation:none;background-position:-60% 0,0 0;transition:none}.wordmark.wm-in{animation:none}.wordmark.wm-out{transform:none}}
+
+/* ---------- project-name list items: plain Open Sans Bold, no 3D / shine ---------- */
+@font-face{font-family:"Open Sans";src:url(fonts/OpenSans-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+.mini span,.endlist b,.ov b,.thumb span{
+  font-family:"Open Sans", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;font-weight:700;letter-spacing:0;
+  filter:none;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;animation:none
+}
+.mini span{font-size:.86rem;line-height:1.2}
+.endlist b{font-size:1rem}
