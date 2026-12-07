@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T23:24:09.465Z",
+  "generatedAt": "2026-12-07T03:10:15.387Z",
   "projects": {
-    "poa-domains": {
-      "hash": "b3b6ed165eb2a3b5",
-      "line": "Claim and trade short names and emoji names",
-      "source": "override"
-    },
     "graffiland": {
       "hash": "7aef63e1c57fcc63",
       "line": "Paint graffiti on real-world places in 3D",
+      "source": "override"
+    },
+    "poa-domains": {
+      "hash": "3b14a12683d1cb02",
+      "line": "Claim and trade short names and emoji names",
       "source": "override"
     },
     "xerographer-fonts": {
@@ -30,11 +30,6 @@
     "Mcmusic": {
       "hash": "93dc43cc9f35cf13",
       "line": "Make music by chatting with an AI",
-      "source": "override"
-    },
-    "conjure": {
-      "hash": "88db3b1a952ab108",
-      "line": "Stir one shared cauldron with friends",
       "source": "override"
     },
     "poa-dice": {
@@ -67,19 +62,24 @@
       "line": "Nineteen 3D objects rain onto a sand circle",
       "source": "override"
     },
+    "xerographer-publishing": {
+      "hash": "b4ccfd5334d4965e",
+      "line": "All our books, free to download or buy",
+      "source": "override"
+    },
     "drawing": {
       "hash": "e5e7e62cdea77dbf",
-      "line": "Paint waves on a full-screen moving surface",
-      "source": "override"
+      "line": "Full-screen interactive fluid surface",
+      "source": "heuristic"
     },
     "artshow": {
       "hash": "1ff2cfe5b65f0d9f",
-      "line": "Browse and buy art from Max's art show",
-      "source": "override"
+      "line": "Above the MoMA Art Show",
+      "source": "heuristic"
     }
   },
   "theme": {
-    "hash": "6a12833bad5e54e0",
+    "hash": "c0699ef0b24db90d",
     "text": "Creative projects about art, type, games and music",
     "source": "heuristic"
   }
