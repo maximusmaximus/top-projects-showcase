@@ -11,6 +11,8 @@ const ago = (iso) => { const d = (Date.now() - new Date(iso)) / 864e5; return d 
 const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const nz = (n) => Number.isFinite(+n) && +n > 0;
 const ext = (url) => `href="${esc(url)}" target="_blank" rel="noopener noreferrer"`;
+const slugify = (x) => String(x).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const STEP_SLUG = ['', 'highlights', 'screens'];
 const emo = (e, cls = '', size = 28) => (e ? `<img class="emo ${cls}" src="emoji/${esc(e.code)}.webp" alt="" aria-hidden="true" width="${size}" height="${size}" decoding="async">` : '');
 const pal = (p) => (p && p.emoji && p.emoji.length ? p.emoji : (data.deck?.emoji || []).slice(0, 4));
 const mascot = (p) => pal(p)[0];
@@ -84,6 +86,58 @@ requestAnimationFrame(frame);
 /* ---------- slides ---------- */
 const stage = $('#stage');
 let data, slides = [], cur = -1;
+const slugOf = (i) => (i <= 0 ? 'intro' : i >= slides.length - 1 ? 'end' : data.projects[i - 1].slug || slugify(data.projects[i - 1].name));
+const SITE_TITLE = 'Max’s latest projects';
+/** '#graffiland', '#graffiland/screens', legacy '#/3' -> { i, step } or null */
+function parseRoute(h = location.hash) {
+  const raw = decodeURIComponent(String(h || '').replace(/^#\/?/, '')).toLowerCase();
+  if (!raw) return { i: 0, step: 0 };
+  const m = raw.match(/^(\d+)$/) && /^#\//.test(h) ? { i: +raw } : null;
+  if (m) return { i: m.i, step: 0 };
+  const [slug, st] = raw.split('/');
+  for (let i = 0; i < slides.length; i++) if (slugOf(i) === slug) { const k = STEP_SLUG.indexOf(st || ''); return { i, step: k < 0 ? 0 : k }; }
+  return null;
+}
+function routeHash(i, step) { return i === 0 && !step ? '' : '#' + slugOf(i) + (step ? '/' + STEP_SLUG[step] : ''); }
+function syncUrl(push) {
+  if (cur < 0) return;
+  const s = slides[cur], step = s.classList.contains('project') ? +s.dataset.step || 0 : 0;
+  const h = routeHash(cur, step);
+  if ((location.hash || '') !== h) history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + location.search + h);
+  const p = data.projects[cur - 1];
+  document.title = p ? `${titleOf(p)} · ${SITE_TITLE}` : SITE_TITLE;
+  const desc = p ? `${titleOf(p)}: ${p.oneLiner || ''}` : 'Max’s latest projects, one per slide. Everything here updates on its own.';
+  for (const [sel, v] of [['meta[property="og:title"]', document.title], ['meta[name="twitter:title"]', document.title], ['meta[property="og:description"]', desc], ['meta[name="description"]', desc], ['meta[property="og:url"]', location.href], ['link[rel="canonical"]', location.href]]) {
+    const el = document.querySelector(sel); if (el) el.setAttribute(el.tagName === 'LINK' ? 'href' : 'content', v);
+  }
+}
+function route(push = false) {
+  const r = parseRoute(); if (!r) return;
+  if (r.i !== cur) go(r.i, { push });
+  if (slides[r.i]?.classList.contains('project')) setStep(slides[r.i], r.step);
+}
+let toastT = 0, quiet = false;
+function toast(msg) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch { return false; }
+}
+async function share() {
+  syncUrl(false);
+  const url = location.href, p = data.projects[cur - 1];
+  const title = p ? `${titleOf(p)} · ${SITE_TITLE}` : SITE_TITLE;
+  if (navigator.share) {
+    try { await navigator.share({ title, text: p ? `${titleOf(p)}: ${p.oneLiner || ''}` : SITE_TITLE, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  toast((await copyText(url)) ? 'Link copied' : 'Press Ctrl+C to copy: ' + url);
+}
 const seen = new Set();
 
 function countUp(root) {
@@ -268,6 +322,12 @@ function projectSlide(p, i, total) {
   return el;
 }
 
+function totalsHtml() {
+  const T = data.totals || {};
+  const tile = (n, label, dec) => (nz(n) ? `<div class="stat"><b data-count="${n}"${dec ? ' data-dec="1"' : ''}>0</b><span>${label}</span></div>` : '');
+  const tiles = [tile(T.projects, 'Projects shown'), tile(T.hours, 'Hours spent building', true), tile(T.updates, 'Updates made'), tile(T.screenshots, 'Screenshots')].join('');
+  return tiles ? `<div class="totals"><div class="stats stats8">${tiles}</div>${nz(T.hours) ? '<p class="totals-note">Hours are a rough guess from when updates were saved, added up across projects with a public history.</p>' : ''}</div>` : '';
+}
 function titleSlide() {
   const el = document.createElement('section'); el.className = 'slide hero'; el.setAttribute('aria-label', 'Title');
   const o = data.owner, n = data.projects.length, d = data.deck || {};
@@ -280,10 +340,11 @@ function titleSlide() {
     <h1 class="name">${esc(first)}’s latest<br>projects</h1>
     <p class="tag">${esc(first)}’s latest projects, one per slide. Everything here updates on its own.</p>
     ${data.theme ? `<p class="theme"><span class="theme-k">Theme</span> ${emo(dk[8] || dk[0], 'bullet', 22)} ${esc(data.theme)}</p>` : ''}
+    ${totalsHtml()}
     <div class="linkrow"><button class="btn primary" data-go="1" type="button">Start →</button><a class="btn" ${ext(d.homeUrl || o.url)}>${esc(d.homeLabel || 'Website')} ↗</a><span class="hint"><i>→</i> or press the right arrow key</span></div>
     ${d.qr ? `<div class="card qrcard" style="max-width:420px"><a class="qr" ${ext(d.url)} aria-label="QR code: open this slideshow on your phone">${d.qr}</a><p>Scan to open this on your phone<br><a ${ext(d.url)}>${esc(host(d.url))}</a></p></div>` : ''}
   </div>
-  <div class="col"><div class="heroart">${data.projects.map((p, k) => `<a class="mini" href="#/${k + 1}" data-go="${k + 1}" style="--h:${hueOf(p.name)}">${emblem(p.name, 120, 120, 0.4)}${emo(mascot(p), 'mini-emo', 56)}<span>${esc(titleOf(p))}</span></a>`).join('')}</div></div>`;
+  <div class="col"><div class="heroart">${data.projects.map((p, k) => `<a class="mini" href="#${esc(p.slug || slugify(p.name))}" data-go="${k + 1}" style="--h:${hueOf(p.name)}">${emblem(p.name, 120, 120, 0.4)}${emo(mascot(p), 'mini-emo', 56)}<span>${esc(titleOf(p))}</span></a>`).join('')}</div></div>`;
   return el;
 }
 function endSlide() {
@@ -335,10 +396,12 @@ function burst(list) {
   setTimeout(() => box.remove(), 1700);
 }
 
-function go(i, { instant } = {}) {
+function go(i, { instant, push = true } = {}) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === cur) return;
+  quiet = true;
   slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('before', k < i); if (k !== i) setStep(s, 0); s.toggleAttribute('inert', k !== i); });
+  quiet = false;
   const first = cur < 0;
   cur = i; seen.add(i);
   const s = slides[i]; s.scrollTop = 0;
@@ -351,7 +414,7 @@ function go(i, { instant } = {}) {
   $('#dots').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('seen', seen.has(k)); });
   $('#thumbs').querySelectorAll('.thumb').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); if (k === i) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); });
   $('#prev').disabled = i === 0; $('#next').disabled = i === slides.length - 1;
-  if (location.hash !== `#/${i}`) history.replaceState(null, '', `#/${i}`);
+  syncUrl(push && !first);
   setTimeout(() => countUp(s), 250);
 }
 const availOf = (s) => String(s.dataset.avail || '111').split('').map((c) => c === '1');
@@ -366,6 +429,7 @@ function setStep(s, n) {
   s.querySelectorAll('.stepdot').forEach((d) => { const k = +d.dataset.stepGo; d.classList.toggle('on', k === n); d.classList.toggle('done', k < n); d.setAttribute('aria-pressed', k === n); });
   const last = av.lastIndexOf(true);
   const hint = s.querySelector('.stephint'); if (hint) hint.textContent = n < last ? 'click anywhere to continue' : 'click again for the next project';
+  if (!quiet && s === slides[cur]) syncUrl(false);
   if (n === 1) s.querySelectorAll('.item').forEach((x) => x.classList.remove('on'));
   if (n === 2 && innerWidth <= 900) s.querySelector('.vis-b')?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -457,9 +521,62 @@ addEventListener('keydown', (e) => {
 let tx = 0, ty = 0, tt = 0;
 addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, { passive: true });
 addEventListener('touchend', (e) => { const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - tt < 700) { go(cur + (dx < 0 ? 1 : -1)); } }, { passive: true });
-addEventListener('hashchange', () => { const m = location.hash.match(/#\/(\d+)/); if (m) go(+m[1]); });
+/* ---------- logo wordmark: one of 10 Xerographer fonts, a new one on every load and every logo click ---------- */
+const WM = { list: [], idx: -1, busy: false };
+const wmEl = $('#wordmark');
+async function wmLoad(f) {
+  if (f.loaded) return;
+  const face = new FontFace('WM ' + f.slug, `url(${f.file}) format("woff2")`);
+  await Promise.race([face.load(), new Promise((_, rej) => setTimeout(() => rej(new Error('font timeout')), 4000))]);
+  document.fonts.add(face); f.loaded = true;
+}
+function wmStyle(f) {
+  const small = innerWidth < 600, cap = small ? 14 : 17, maxW = small ? 150 : 240;
+  wmEl.textContent = f.text;
+  wmEl.style.fontFamily = `"WM ${f.slug}", var(--display)`;
+  wmEl.style.wordSpacing = f.wordSpacing + 'em';
+  let px = cap / f.cap; wmEl.style.fontSize = px + 'px';
+  const w = wmEl.getBoundingClientRect().width;
+  if (w > maxW) { px *= maxW / w; wmEl.style.fontSize = px + 'px'; }
+  wmEl.dataset.font = f.name;
+  wmEl.setAttribute('title', f.name);
+}
+function wmPick() {
+  const n = WM.list.length; if (!n) return -1;
+  let prev = WM.idx; if (prev < 0) { try { prev = +sessionStorage.getItem('wmIdx'); if (!Number.isInteger(prev)) prev = -1; } catch { prev = -1; } }
+  let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === prev);
+  return i;
+}
+async function wmShow(i, soft) {
+  const f = WM.list[i]; if (!f || WM.busy) return;
+  WM.busy = true;
+  try {
+    await wmLoad(f).catch(() => {});
+    if (soft && !reduce) { wmEl.classList.add('wm-out'); await new Promise((r) => setTimeout(r, 170)); }
+    wmStyle(f); WM.idx = i; try { sessionStorage.setItem('wmIdx', String(i)); } catch {}
+    wmEl.classList.remove('wm-out'); wmEl.classList.add('wm-ready');
+    if (soft && !reduce) { wmEl.classList.add('wm-in'); setTimeout(() => wmEl.classList.remove('wm-in'), 450); }
+  } finally { WM.busy = false; }
+}
+fetch('fonts/logo/logos.json').then((r) => r.json()).then((d) => { WM.list = d.fonts || []; const i = wmPick(); if (i >= 0) return wmShow(i, false); }).catch(() => wmEl.classList.add('wm-ready'));
+setTimeout(() => wmEl.classList.add('wm-ready'), 2500); // never leave the logo hidden
+addEventListener('resize', () => { const f = WM.list[WM.idx]; if (f && f.loaded) wmStyle(f); });
+
+addEventListener('popstate', () => route(false));
+addEventListener('hashchange', () => route(false));
+$('#btn-share').onclick = () => share();
+$('#brand').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); closeOverlays();
+  const i = wmPick(); if (i >= 0) wmShow(i, true); // a new wordmark font on every logo click
+  if (cur === 0) { syncUrl(false); return; }
+  go(0);
+});
 
 fetch('data/projects.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
   data = d; build();
-  const m = location.hash.match(/#\/(\d+)/); go(m ? +m[1] : 0);
+  $('#btn-share').innerHTML = `${emo(d.deck?.share, 'share-emo', 20)}<span>Share</span>`;
+  const r = parseRoute() || { i: 0, step: 0 };
+  go(r.i, { push: false });
+  if (slides[r.i].classList.contains('project') && r.step) setStep(slides[r.i], r.step);
 }).catch((e) => { stage.innerHTML = `<p class="noscript">Could not load project data (${esc(e.message)}). <a href="https://github.com">GitHub</a></p>`; });

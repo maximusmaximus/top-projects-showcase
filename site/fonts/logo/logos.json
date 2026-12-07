@@ -1,0 +1,85 @@
+{
+ "text": "MAX’S PROJECTS",
+ "fonts": [
+  {
+   "name": "Train Station",
+   "cap": 0.619,
+   "slug": "train-station",
+   "file": "fonts/logo/train-station.woff2",
+   "text": "MAX’S PROJECTS",
+   "wordSpacing": 0.002
+  },
+  {
+   "name": "Abraxeous Black",
+   "cap": 0.764,
+   "slug": "abraxeous-black",
+   "file": "fonts/logo/abraxeous-black.woff2",
+   "text": "MAX’S PROJECTS",
+   "wordSpacing": 0.032
+  },
+  {
+   "name": "Graphisme Bold",
+   "cap": 0.711,
+   "slug": "graphisme-bold",
+   "file": "fonts/logo/graphisme-bold.woff2",
+   "text": "MAX'S PROJECTS",
+   "wordSpacing": 0.065
+  },
+  {
+   "name": "Real Fast",
+   "cap": 0.633,
+   "slug": "real-fast",
+   "file": "fonts/logo/real-fast.woff2",
+   "text": "MAX’S PROJECTS",
+   "wordSpacing": 0.01
+  },
+  {
+   "name": "Fall Harvest",
+   "cap": 0.633,
+   "slug": "fall-harvest",
+   "file": "fonts/logo/fall-harvest.woff2",
+   "text": "MAX'S PROJECTS",
+   "wordSpacing": 0.049
+  },
+  {
+   "name": "Ninja Turtle",
+   "cap": 0.762,
+   "slug": "ninja-turtle",
+   "file": "fonts/logo/ninja-turtle.woff2",
+   "text": "MAX'S PROJECTS",
+   "wordSpacing": 0.032
+  },
+  {
+   "name": "Dusty Hotels",
+   "cap": 0.869,
+   "slug": "dusty-hotels",
+   "file": "fonts/logo/dusty-hotels.woff2",
+   "text": "MAX'S PROJECTS",
+   "wordSpacing": 0.033
+  },
+  {
+   "name": "Crackvetica",
+   "cap": 0.815,
+   "slug": "crackvetica",
+   "file": "fonts/logo/crackvetica.woff2",
+   "text": "MAX’S PROJECTS",
+   "wordSpacing": 0
+  },
+  {
+   "name": "Shatter Web",
+   "cap": 0.715,
+   "slug": "shatter-web",
+   "file": "fonts/logo/shatter-web.woff2",
+   "text": "MAX'S PROJECTS",
+   "wordSpacing": 0.2
+  },
+  {
+   "name": "Martienso Heavy",
+   "cap": 0.625,
+   "slug": "martienso-heavy",
+   "file": "fonts/logo/martienso-heavy.woff2",
+   "text": "MAX’S PROJECTS",
+   "wordSpacing": 0.184
+  }
+ ]
+}

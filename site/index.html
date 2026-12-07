@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Max’s latest projects</title>
+<link rel="canonical" href="https://maximusmaximus.github.io/top-projects-showcase/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Max’s Projects">
+<meta property="og:title" content="Max’s latest projects">
+<meta property="og:description" content="Max’s latest projects, one per slide. Everything here updates on its own.">
+<meta property="og:url" content="https://maximusmaximus.github.io/top-projects-showcase/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Max’s latest projects">
 <meta name="description" content="Max’s latest projects, one per slide. Everything here updates on its own.">
 <meta name="theme-color" content="#070a14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a14'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%2300e0b0' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff5ca8'/%3E%3C/svg%3E">
@@ -15,15 +23,18 @@
 <div class="vignette" aria-hidden="true"></div>
 
 <header class="topbar">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><span>Max’s Projects</span><em id="owner-label"></em></div>
+  <div class="brand"><a id="brand" class="brandlink" href="./" title="Back to the start" aria-label="Max’s Projects: back to the start"><span id="wordmark" class="wordmark" data-text="MAX’S PROJECTS">MAX’S PROJECTS</span></a><em id="owner-label"></em></div>
   <div class="center"><div class="counter" id="counter" aria-live="polite"></div><div class="themebar" id="themebar"></div></div>
   <nav class="tools" aria-label="Slideshow tools">
+    <button id="btn-share" class="share" title="Share this slide" aria-label="Share a link to this slide"><span>Share</span></button>
     <button id="btn-grid" title="All projects (G)" aria-label="All projects">▦</button>
     <button id="btn-thumbs" title="Thumbnails (T)" aria-label="Toggle thumbnails">▤</button>
     <button id="btn-full" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
     <button id="btn-help" title="How to move around (?)" aria-label="Help">?</button>
   </nav>
 </header>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <main id="stage" aria-live="off"><noscript><p class="noscript">This slideshow needs JavaScript. <a href="https://github.com/maximusmaximus">View the projects on GitHub</a>.</p></noscript></main>
 
