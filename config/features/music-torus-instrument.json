@@ -4,19 +4,19 @@
   "coreItems": [
     {
       "title": "Shapes that sing",
-      "text": "Turn a shape on and it drops into the glass ring. The note follows it as it moves."
+      "text": "Drop a sphere, prism, or cube inside the glass ring. The note follows it across the triangles."
     },
     {
-      "title": "Three voices",
-      "text": "Each shape can sound like a singing bowl, a mallet or air."
+      "title": "Five voices",
+      "text": "Each shape plays Glass, Mallet, Air, Bell, or String with its own neon color."
     },
     {
-      "title": "Tilt to change gravity",
-      "text": "Tilt the ring and the shapes roll to follow gravity."
+      "title": "Portrait tilt and zoom",
+      "text": "Opens vertical and standalone on phones with tilt-driven gravity, thumb spin, and pinch or button zoom."
     },
     {
       "title": "Pair your phone",
-      "text": "A paired phone stays quiet, and only the screen it joined makes sound."
+      "text": "Link a phone to steer a desktop ring silently while only the host screen makes sound."
     }
   ],
   "replaceCoreItems": true,
@@ -34,6 +34,5 @@
     "crystal-ball",
     "glow-star"
   ],
-  "noMobile": true,
-  "note": "Live site https://torus.grok.me/ is the instrument itself: its page links to maximusmaximus/music-torus-instrument and secret-pattern-music, and the site text matches the README. The mobile view only shows a phone-pairing prompt, so it is skipped."
+  "note": "Live site https://torus.grok.me/ runs music-torus-instrument with standalone vertical portrait mobile support, tilt gravity, thumb rotation, and pinch/button zoom. Merge once the host deployment finishes republishing."
 }
