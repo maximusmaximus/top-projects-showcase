@@ -4,23 +4,23 @@
   "coreItems": [
     {
       "title": "Shapes that sing",
-      "text": "Turn a shape on and it drops into the glass ring. The note follows it as it moves."
+      "text": "Drop a sphere, prism, or cube inside the glass ring. The note follows it across the triangles."
     },
     {
-      "title": "Three voices",
-      "text": "Each shape can sound like a singing bowl, a mallet or air."
+      "title": "Fifteen voices",
+      "text": "Select any shape to attach one of 15 colored voices—from Glass and Mallet to Synth, Bass, Harp, Choir, and Pulse—or tap before dropping to audition."
     },
     {
-      "title": "Tilt to change gravity",
-      "text": "Tilt the ring and the shapes roll to follow gravity."
+      "title": "Portrait tilt and zoom",
+      "text": "Opens vertical and standalone on phones with tilt-driven gravity, thumb spin, pinch or button zoom, and large mobile controls."
     },
     {
       "title": "Pair your phone",
-      "text": "A paired phone stays quiet, and only the screen it joined makes sound."
+      "text": "Link a phone over Wi-Fi or cellular via QR code, shared link, or 4-letter code to steer silently while only the host screen makes sound."
     }
   ],
   "replaceCoreItems": true,
-  "live": "https://torus.grok.me/",
+  "live": "https://maximusmaximus.github.io/music-torus-instrument/",
   "productLabel": "Play the instrument",
   "views": [
     {
@@ -34,6 +34,5 @@
     "crystal-ball",
     "glow-star"
   ],
-  "noMobile": true,
-  "note": "Live site https://torus.grok.me/ is the instrument itself: its page links to maximusmaximus/music-torus-instrument and secret-pattern-music, and the site text matches the README. The mobile view only shows a phone-pairing prompt, so it is skipped."
+  "note": "Live site https://maximusmaximus.github.io/music-torus-instrument/ hosts the latest release with standalone vertical portrait mobile support, 15 selectable voices, and Wi-Fi + cellular pairing backed by the Cloudflare Durable Object WebSocket relay. (torus.grok.me can be restored once its /api/rtc backend is synced.)"
 }
