@@ -7,20 +7,20 @@
       "text": "Drop a sphere, prism, or cube inside the glass ring. The note follows it across the triangles."
     },
     {
-      "title": "Five voices",
-      "text": "Each shape plays Glass, Mallet, Air, Bell, or String with its own neon color."
+      "title": "Fifteen voices",
+      "text": "Select any shape to attach one of 15 colored voices—from Glass and Mallet to Synth, Bass, Harp, Choir, and Pulse—or tap before dropping to audition."
     },
     {
       "title": "Portrait tilt and zoom",
-      "text": "Opens vertical and standalone on phones with tilt-driven gravity, thumb spin, and pinch or button zoom."
+      "text": "Opens vertical and standalone on phones with tilt-driven gravity, thumb spin, pinch or button zoom, and large mobile controls."
     },
     {
       "title": "Pair your phone",
-      "text": "Link a phone to steer a desktop ring silently while only the host screen makes sound."
+      "text": "Link a phone over Wi-Fi or cellular via QR code, shared link, or 4-letter code to steer silently while only the host screen makes sound."
     }
   ],
   "replaceCoreItems": true,
-  "live": "https://torus.grok.me/",
+  "live": "https://maximusmaximus.github.io/music-torus-instrument/",
   "productLabel": "Play the instrument",
   "views": [
     {
@@ -34,5 +34,5 @@
     "crystal-ball",
     "glow-star"
   ],
-  "note": "Live site https://torus.grok.me/ runs music-torus-instrument with standalone vertical portrait mobile support, tilt gravity, thumb rotation, and pinch/button zoom. Merge once the host deployment finishes republishing."
+  "note": "Live site https://maximusmaximus.github.io/music-torus-instrument/ hosts the latest release with standalone vertical portrait mobile support, 15 selectable voices, and Wi-Fi + cellular pairing backed by the Cloudflare Durable Object WebSocket relay. (torus.grok.me can be restored once its /api/rtc backend is synced.)"
 }
